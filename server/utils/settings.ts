@@ -14,6 +14,7 @@ export const DEFAULTS: Record<string, string> = {
   'msg.onderweg': 'Hallo {klant}, uw bestelling {order} is onderweg. Verwachte aankomst {van}–{tot}. Volg: {link}',
   'msg.bijna': 'Hallo {klant}, onze chauffeur is bijna bij u met bestelling {order}. Volg: {link}',
   'msg.afgeleverd': 'Hallo {klant}, uw bestelling {order} is afgeleverd. Pakbon: {pakbon}. Bedankt!',
+  'portal.editMinutes': '60', 'portal.autoConfirm': '0',
   'wa.mode': 'KLANTEN',
   'wa.allowlist': '+31103220410, +31629142001',
   'wa.ignored': '0',

@@ -1,0 +1,1 @@
+export default defineEventHandler(async (e) => { const { user, customerId } = await portalCtx(e); const c = await prisma.customer.findUnique({ where: { id: customerId } }); const r = await dayRules(); return { name: user.name, customer: c?.name ?? '', cutoff: r.cutoff, firstDay: r.first, days: r.days } })

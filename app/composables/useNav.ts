@@ -1,5 +1,5 @@
-export const ROLE_LABEL = { KANTOOR: 'Kantoor', MAGAZIJN: 'Magazijn / picker', BEHEER: 'Beheer', CHAUFFEUR: 'Chauffeur' } as const
-export const roleHome = (r: string | null) => (r === 'MAGAZIJN' ? '/pick' : r === 'CHAUFFEUR' ? '/chauffeur' : '/')
+export const ROLE_LABEL = { KANTOOR: 'Kantoor', MAGAZIJN: 'Magazijn / picker', BEHEER: 'Beheer', CHAUFFEUR: 'Chauffeur', KLANT: 'Klant' } as const
+export const roleHome = (r: string | null) => (r === 'MAGAZIJN' ? '/pick' : r === 'CHAUFFEUR' ? '/chauffeur' : r === 'KLANT' ? '/portaal' : '/')
 export function useNav() {
   const role = useRole()
   const all = [

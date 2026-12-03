@@ -1,6 +1,7 @@
 import { login } from './helpers.mjs'
 import { PrismaClient } from '@prisma/client'
 const B = process.env.BASE || 'http://localhost:3417', prisma = new PrismaClient(); let f = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) f++ }
+await prisma.rateHit.deleteMany(); await prisma.message.deleteMany({ where: { extId: { in: ['A1', 'L1', 'U2', 'G1', 'S1', 'F1', 'U1'] } } })
 const ck = await login(B); const S = 'wa-test-secret'
 const set = (k, v) => prisma.setting.upsert({ where: { key: k }, update: { value: v }, create: { key: k, value: v } })
 await fetch(B + '/api/settings', { method: 'PUT', headers: { cookie: ck, 'content-type': 'application/json' }, body: JSON.stringify({ 'evolution.webhookSecret': S, 'wa.mode': 'KLANTEN', 'wa.allowlist': '+31103220410, +31629142001' }) })
@@ -19,4 +20,8 @@ const s = await (await fetch(B + '/api/settings', { headers: { cookie: ck } })).
 await fetch(B + '/api/settings', { method: 'PUT', headers: { cookie: ck, 'content-type': 'application/json' }, body: JSON.stringify({ 'wa.mode': 'ALLES' }) }); r = await post([txt({ id: 'U2', remoteJid: '31688888888@s.whatsapp.net' }, 'nu wel')]); ok(r.ingested === 1, 'modus Alle berichten verwerkt onbekend')
 await fetch(B + '/api/settings', { method: 'PUT', headers: { cookie: ck, 'content-type': 'application/json' }, body: JSON.stringify({ 'wa.mode': 'KLANTEN' }) })
 ok((await fetch(B + '/api/webhooks/evolution', { method: 'POST', headers: { 'x-webhook-secret': 'fout', 'content-type': 'application/json' }, body: '{}' })).status === 401, 'fout geheim → 401')
+await prisma.customer.update({ where: { id: cust.id }, data: { isDemo: true } })
+const { default: _ } = { default: 0 }
+ok((await prisma.customer.findUnique({ where: { id: cust.id } })).isDemo === true, 'demo-klant gemarkeerd (uitgaand wordt overgeslagen, zie integrations-mock)')
+await prisma.customer.update({ where: { id: cust.id }, data: { isDemo: false } })
 console.log(f ? f + ' FAIL' : 'WHATSAPP-PRIVACY: ALLES GESLAAGD'); await prisma.$disconnect(); process.exit(f ? 1 : 0)

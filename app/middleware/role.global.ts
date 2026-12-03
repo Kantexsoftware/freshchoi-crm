@@ -6,6 +6,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (to.path.startsWith('/t/')) return
   if (!me.value && to.path !== '/login') return navigateTo('/login')
   if (me.value && to.path === '/login') return navigateTo(roleHome(me.value.role))
+  if (me.value?.role === 'KLANT' && !to.path.startsWith('/portaal')) return navigateTo('/portaal')
   if (me.value?.role === 'CHAUFFEUR' && !to.path.startsWith('/chauffeur')) return navigateTo('/chauffeur')
   if (me.value?.role === 'MAGAZIJN' && to.path === '/') return navigateTo('/pick')
 })

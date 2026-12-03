@@ -8,6 +8,7 @@ datasource db {
 }
 
 model Customer {
+  isDemo Boolean @default(false)
   id Int @id @default(autoincrement())
   name String
   contact String @default("")
@@ -57,6 +58,7 @@ model Order {
   pickerName String @default("")
   paused Boolean @default(false)
   pallets Int @default(1)
+  source String @default("")
   deliveryStatus String @default("GEPLAND")
   deliveredAt DateTime?
   createdAt DateTime @default(now())
@@ -158,6 +160,7 @@ model User {
   active Boolean @default(true)
   calToken String @default("")
   pinHash String @default("")
+  customerId Int?
   pinFailed Int @default(0)
   pinLockedUntil DateTime?
   createdAt DateTime @default(now())

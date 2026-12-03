@@ -55,6 +55,7 @@ const CUSTOMERS: [string, string, 'WHATSAPP' | 'EMAIL', string, [string, number]
 function rng(seed: number) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
 
 export async function resetDemo() {
+  await prisma.session.deleteMany({ where: { user: { role: 'KLANT' } } }); await prisma.user.deleteMany({ where: { role: 'KLANT' } })
   for (const m of ['invoice', 'orderEvent', 'orderLine', 'message', 'order', 'stockMove', 'customer', 'product'] as const) await (prisma[m] as any).deleteMany()
   const r = rng(42)
   const prod: Record<string, number> = {}
@@ -70,7 +71,7 @@ export async function resetDemo() {
   for (const [name, city, ch, contact, profile] of CUSTOMERS) {
     ci++
     const slug = name.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '').slice(0, 14)
-    const c = await prisma.customer.create({ data: { name, city, channel: ch, contact, phone: `+3161234${String(ci).padStart(4, '0')}`, email: `inkoop@${slug}.example` } })
+    const c = await prisma.customer.create({ data: { isDemo: true, name, city, channel: ch, contact, phone: `+3161234${String(ci).padStart(4, '0')}`, email: `inkoop@${slug}.example` } })
     cust.push({ id: c.id, name, ch, profile })
   }
   const today = todayStr()

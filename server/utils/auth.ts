@@ -2,7 +2,7 @@ import { createHash, createHmac, randomBytes, randomInt, scryptSync, timingSafeE
 import type { H3Event } from 'h3'
 import { prisma } from './db'
 
-export type Role = 'BEHEER' | 'KANTOOR' | 'MAGAZIJN' | 'CHAUFFEUR'
+export type Role = 'BEHEER' | 'KANTOOR' | 'MAGAZIJN' | 'CHAUFFEUR' | 'KLANT'
 export const COOKIE = 'fc_session'
 export const sha256 = (s: string) => createHash('sha256').update(s).digest('hex')
 export const hmac = (code: string, salt: string) => createHmac('sha256', salt).update(code).digest('hex')
@@ -42,10 +42,10 @@ export async function sessionUser(e: H3Event) {
   if (!t) return null
   const s = await prisma.session.findUnique({ where: { tokenHash: sha256(t) }, include: { user: true } })
   if (!s || s.expiresAt < new Date() || !s.user.active) return null
-  return { id: s.user.id, email: s.user.email, name: s.user.name, role: s.user.role as Role }
+  return { id: s.user.id, email: s.user.email, name: s.user.name, role: s.user.role as Role, customerId: s.user.customerId }
 }
 export function requireUser(e: H3Event) {
-  const u = e.context.user as { id: number; email: string; name: string; role: Role } | undefined
+  const u = e.context.user as { id: number; email: string; name: string; role: Role; customerId?: number | null } | undefined
   if (!u) throw createError({ statusCode: 401, statusMessage: 'Niet ingelogd' })
   return u
 }
@@ -59,6 +59,8 @@ export const addHit = (key: string) => prisma.rateHit.create({ data: { key } })
 export function apiAllowed(role: Role, method: string, path: string) {
   if (role === 'BEHEER') return true
   const write = method !== 'GET' && method !== 'HEAD'
+  if (role === 'KLANT') return /^\/api\/(portal|auth)(\/|$)/.test(path) || (!write && path.startsWith('/api/files/'))
+  if (path.startsWith('/api/portal')) return false
   if (role === 'CHAUFFEUR') return /^\/api\/(driver|auth)(\/|$)/.test(path)
   if (path.startsWith('/api/driver')) return false
   if (path.startsWith('/api/routes')) return role === 'KANTOOR'
@@ -78,6 +80,8 @@ const MAG_PAGES = /^\/(pick|orders|voorraad|leveringen|zoeken|agenda|login)(\/|$
 export function pageAllowed(role: Role, path: string) {
   if (role === 'BEHEER') return true
   if (path.startsWith('/beheer')) return false
+  if (role === 'KLANT') return /^\/(portaal|login)(\/|$)/.test(path)
+  if (path.startsWith('/portaal')) return false
   if (role === 'CHAUFFEUR') return /^\/(chauffeur|login)(\/|$)/.test(path)
   if (path.startsWith('/chauffeur')) return false
   if (role === 'KANTOOR') return true

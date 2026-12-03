@@ -43,3 +43,15 @@ export async function sendLoginCode(to: string, name: string, code: string) {
   console.log(`[auth] code sent → ${to}`)
   return true
 }
+
+export async function sendHtmlMail(to: string, subject: string, text: string, html: string) {
+  const c = useRuntimeConfig(); if (!c.smtpHost || !to || to.includes('.example')) return false
+  const port = Number(c.smtpPort) || 587, secure = String(c.smtpSecure) === 'true' || port === 465
+  const t = nodemailer.createTransport({ host: c.smtpHost, port, secure, requireTLS: !secure, auth: c.smtpUser ? { user: c.smtpUser, pass: c.smtpPass } : undefined, connectionTimeout: 10000 })
+  await t.sendMail({ from: c.smtpFrom || c.smtpUser, to, subject, text, html }); return true
+}
+export function inviteMail(name: string, company: string, url: string) {
+  const text = `Hallo ${name},\n\n${company} heeft u toegang gegeven tot het Freshchoi klantportaal. Daar plaatst u bestellingen en volgt u uw levering.\n\nGa naar ${url}, vul uw e-mailadres in en vraag een inlogcode aan. Daarna kunt u een eigen pincode instellen.\n\nFreshchoi`
+  const html = `<!doctype html><html lang="nl"><body style="margin:0;background:#F3F6F1;font-family:Inter,Arial,sans-serif;color:#1F2A1F"><table role="presentation" width="100%"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="480" style="max-width:480px;width:100%;background:#fff;border-radius:14px;overflow:hidden"><tr><td style="background:#386B3A;padding:22px 28px;font:700 28px Poppins,Arial,sans-serif"><span style="color:#fff">fresh</span><span style="color:#F57B20">choi</span></td></tr><tr><td style="padding:28px;font-size:16px"><p>Hallo ${esc(name)},</p><p>${esc(company)} heeft u toegang gegeven tot het <b>Freshchoi klantportaal</b>: bestellen, levering volgen en pakbonnen downloaden.</p><p style="text-align:center;margin:24px 0"><a href="${esc(url)}" style="background:#E56A10;color:#fff;font-weight:700;text-decoration:none;padding:14px 26px;border-radius:12px;display:inline-block">Naar het portaal</a></p><p style="font-size:14px;color:#596070">Vul uw e-mailadres in en vraag een inlogcode aan. Daarna kunt u een pincode instellen.</p></td></tr></table></td></tr></table></body></html>`
+  return { subject: 'Uw toegang tot het Freshchoi klantportaal', text, html }
+}

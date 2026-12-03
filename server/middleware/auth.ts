@@ -14,7 +14,7 @@ export default defineEventHandler(async (e) => {
     return
   }
   if (/^\/t\/[a-f0-9]{32}$/.test(path)) return
-  const home = (r: string) => r === 'MAGAZIJN' ? '/pick' : r === 'CHAUFFEUR' ? '/chauffeur' : '/'
+  const home = (r: string) => r === 'MAGAZIJN' ? '/pick' : r === 'CHAUFFEUR' ? '/chauffeur' : r === 'KLANT' ? '/portaal' : '/'
   if (path === '/login') { if (user) return sendRedirect(e, home(user.role), 302); return }
   if (!user) return sendRedirect(e, '/login', 302)
   if (!pageAllowed(user.role, path)) return sendRedirect(e, home(user.role), 302)

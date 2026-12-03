@@ -1,0 +1,1 @@
+export default defineEventHandler(async (e) => { const id = +getRouterParam(e, 'id')!; return (await prisma.user.findMany({ where: { role: 'KLANT', customerId: id }, select: { id: true, email: true, name: true, active: true, pinHash: true } })).map(u => ({ id: u.id, email: u.email, name: u.name, active: u.active, hasPin: !!u.pinHash })) })

@@ -1,4 +1,4 @@
-export type Me = { id: number; email: string; name: string; role: 'KANTOOR' | 'MAGAZIJN' | 'BEHEER' | 'CHAUFFEUR' } | null
+export type Me = { id: number; email: string; name: string; role: 'KANTOOR' | 'MAGAZIJN' | 'BEHEER' | 'CHAUFFEUR' | 'KLANT' } | null
 export const useMe = () => useState<Me>('me', () => null)
 export const useRole = () => { const me = useMe(); return computed(() => me.value?.role ?? null) }
 export async function logout() { try { await $fetch('/api/auth/logout', { method: 'POST' }) } catch {} ; useMe().value = null; await navigateTo('/login') }

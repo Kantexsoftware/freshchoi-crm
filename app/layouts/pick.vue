@@ -12,7 +12,7 @@
       <div class="max-w-xl mx-auto grid grid-cols-3">
         <NuxtLink to="/pick" class="flex flex-col items-center justify-center gap-0.5 min-h-16 text-xs font-medium" :class="route.path.startsWith('/pick') ? 'text-brand-dark' : 'text-mute'"><AppIcon name="pick" :size="26" />Orders</NuxtLink>
         <NuxtLink to="/voorraad" class="flex flex-col items-center justify-center gap-0.5 min-h-16 text-xs font-medium text-mute"><AppIcon name="stock" :size="26" />Voorraad</NuxtLink>
-        <NuxtLink to="/login" class="flex flex-col items-center justify-center gap-0.5 min-h-16 text-xs font-medium text-mute"><AppIcon name="users" :size="26" />Rol wisselen</NuxtLink>
+        <button type="button" class="flex flex-col items-center justify-center gap-0.5 min-h-16 text-xs font-medium text-mute" @click="logout()"><AppIcon name="users" :size="26" />Uitloggen</button>
       </div>
     </nav>
   </div>

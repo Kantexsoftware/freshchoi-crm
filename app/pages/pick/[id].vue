@@ -15,7 +15,7 @@
     </section>
     <section v-else-if="allDone" class="card p-6 text-center space-y-4">
       <h2 class="text-2xl font-bold num">{{ o.progress.done }}/{{ o.progress.total }} regels</h2>
-      <p class="text-mute">Alles gepickt<span v-if="o.lines.some((l: any) => l.state === 'TEKORT')"> – let op: met tekort(en)</span>. Zet de pallet klaar.</p>
+      <p class="text-mute">Alle regels afgehandeld<span v-if="o.lines.some((l: any) => l.state === 'TEKORT')"> – <b class="text-bad">met tekort</b>: de klant krijgt hierover bericht</span>. Zet de pallet klaar.</p>
       <button class="btn btn-primary btn-lg w-full" :disabled="busy" @click="pallet"><AppIcon name="check" :size="26" />Pallet gereed</button>
     </section>
     <!-- huidige regel -->

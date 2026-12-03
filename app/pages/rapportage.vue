@@ -11,7 +11,7 @@
           <ul class="space-y-2"><li v-for="r in rows" :key="r.name || r.week"><div class="flex justify-between gap-2 text-sm"><span class="truncate">{{ r.name || 'week van ' + r.week }}</span><b class="num">{{ eur(r.amount) }}</b></div><div class="h-2 rounded-full bg-leaf-50 mt-1" role="img" :aria-label="`${r.name || r.week}: ${eur(r.amount)}`"><div class="h-2 rounded-full bg-brand" :style="{ width: Math.max(2, (r.amount / max(rows)) * 100) + '%' }" /></div></li></ul></section>
       </div>
       <section class="card p-4"><h2 class="font-heading font-semibold text-lg mb-2">Tekorten</h2><p v-if="!data.shortages.length" class="text-mute">Geen tekorten in deze periode.</p>
-        <ul class="divide-y divide-line"><li v-for="s in data.shortages" :key="s.order + s.product" class="py-2 text-sm flex flex-wrap gap-x-3"><NuxtLink :to="`/orders/${s.id}`" class="font-semibold">VO-{{ s.order }}</NuxtLink><span>{{ s.customer }}</span><span>{{ s.product }}</span><b class="text-bad num">{{ s.gepickt }}/{{ s.besteld }}</b></li></ul></section>
+        <ul class="divide-y divide-line"><li v-for="s in data.shortages" :key="s.order + s.product" class="py-2 text-sm flex flex-wrap gap-x-3"><NuxtLink :to="`/orders/${s.id}`" class="font-semibold inline-flex items-center min-h-11">VO-{{ s.order }}</NuxtLink><span>{{ s.customer }}</span><span>{{ s.product }}</span><b class="text-bad num">{{ s.gepickt }}/{{ s.besteld }}</b></li></ul></section>
     </template>
   </div>
 </template>

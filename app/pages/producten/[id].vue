@@ -67,7 +67,7 @@ const tabs = [{ k: 'algemeen', l: 'Algemeen' }, { k: 'prijzen', l: 'Prijzen' }, 
 const tab = ref('algemeen'), err = ref(''), busy = ref(false), light = ref(''), aiText = ref(''), aiFile = ref<File | null>(null)
 const { data: ai } = await useFetch<any>('/api/ai/status')
 const d = ref<any>(null), f = ref<any>(null), tiers = ref<any[]>([])
-async function load() { if (isNew) { f.value = { name: '', synonyms: '', origin: 'EIGEN', country: 'Nederland', unit: 'doos (5 kg)', price: 0, barcode: '', sku: '', location: '', minStock: 10, category: '', supplier: '' }; return } d.value = await $fetch(`/api/products/${id}`); f.value = { ...d.value }; tiers.value = d.value.tiers.map((t: any) => ({ minQty: t.minQty, price: t.price })) }
+async function load() { if (isNew) { f.value = { name: '', synonyms: '', origin: 'EIGEN', country: 'Nederland', unit: 'doos (5 kg)', price: 0, barcode: '', sku: '', location: '', minStock: 10, category: '', supplier: '' }; return } d.value = await useRequestFetch()(`/api/products/${id}`); f.value = { ...d.value }; tiers.value = d.value.tiers.map((t: any) => ({ minQty: t.minQty, price: t.price })) }
 await load()
 async function save() { err.value = ''; try { const r = await api(isNew ? '/api/products' : `/api/products/${id}`, f.value, isNew ? 'POST' : 'PUT'); show('Product opgeslagen'); if (isNew) await navigateTo(`/producten/${r.id}`); else await load() } catch (e: any) { err.value = e.message } }
 async function saveTiers() { await api(`/api/products/${id}/tiers`, { tiers: tiers.value }, 'PUT'); show('Staffels opgeslagen'); await load() }

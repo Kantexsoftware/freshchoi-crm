@@ -92,6 +92,7 @@ const dl = await j('/api/deliveries?dag=' + day); const drow = dl.rows.find(x =>
 r = await j('/api/deliveries/' + oid, { pallets: 2, deliveryStatus: 'AFGELEVERD' }, 'PUT'); ok(r.ok, 'pallets + afleverstatus opgeslagen'); ok((await prisma.order.findUnique({ where: { id: oid } })).deliveryStatus === 'AFGELEVERD', 'afleverstatus AFGELEVERD in DB')
 const rep = await j('/api/reports?weeks=8'); ok(rep.total > 0 && Array.isArray(rep.perCustomer) && 'errorPct' in rep, `rapportage omzet €${rep.total}, pickfout ${rep.errorPct}%`)
 const sr = await j('/api/search?q=choi'); ok(sr.products.some(p => p.name === 'Choi sum'), 'zoeken: product via synoniem/naam'); const sr2 = await j('/api/search?q=VO-' + o.number); ok(sr2.orders.length > 0, 'zoeken: ordernummer')
+const cs = await prisma.customer.findFirst({ where: { name: 'Toko Blaak' } }); r = await j('/api/service/' + cs.id, { body: 'E2E klantenservice-antwoord' }); const sm2 = await prisma.message.findFirst({ where: { customerId: cs.id, body: 'E2E klantenservice-antwoord', direction: 'OUT' } }); ok(!!sm2, 'klantenservice: antwoord vastgelegd (' + sm2?.parseNote + ')')
 console.log('--- AI (Hermes) – alleen als geconfigureerd')
 const st = await j('/api/ai/status')
 if (st.configured) {

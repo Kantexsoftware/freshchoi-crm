@@ -11,7 +11,7 @@
 
     <form class="card p-4 space-y-3" @submit.prevent="save(['company.name','company.address','company.kvk','company.btw','company.email','company.phone','delivery.cutoff','vat.default','numbering.order','numbering.invoice'])"><h2 class="font-heading font-semibold text-lg">Bedrijf & nummering</h2>
       <div class="grid sm:grid-cols-2 gap-3"><div v-for="[k, l] in company" :key="k"><label class="label" :for="k">{{ l }}</label><input :id="k" v-model="f[k]" class="input"></div></div>
-      <div class="flex flex-wrap items-center gap-3"><label class="label !mb-0" for="logo">Logo</label><input id="logo" type="file" accept="image/*" @change="logo"><img v-if="s['company.logo']" :src="`/api/files/${s['company.logo']}`" alt="Logo" class="h-10"></div>
+      <div class="flex flex-wrap items-center gap-3"><label class="label !mb-0" for="logo">Logo</label><input id="logo" type="file" accept="image/*" class="min-h-12 py-3" @change="logo"><img v-if="s['company.logo']" :src="`/api/files/${s['company.logo']}`" alt="Logo" class="h-10"></div>
       <button class="btn btn-primary">Opslaan</button></form>
 
     <form class="card p-4 space-y-3" @submit.prevent="save(['ai.baseUrl','ai.model','ai.apiKey','ai.intake','ai.product','ai.reply','ai.summary'])"><h2 class="font-heading font-semibold text-lg">AI (Hermes)</h2>

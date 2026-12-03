@@ -9,7 +9,7 @@
       <p v-if="!data.rows.length" class="card p-6 text-mute">Geen bevestigde orders voor deze leverdag.</p>
       <ul class="grid gap-3 lg:grid-cols-2">
         <li v-for="r in data.rows" :key="r.id" class="card p-4 space-y-3">
-          <div class="flex items-start justify-between gap-2"><div class="min-w-0"><NuxtLink :to="`/orders/${r.id}`" class="font-semibold underline-offset-2 hover:underline">VO-{{ r.number }} · {{ r.customer }}</NuxtLink><p class="text-sm text-mute">{{ r.city }} · {{ r.colli }} colli · {{ r.lines }} regels</p></div><StatusBadge :status="r.status" /></div>
+          <div class="flex items-start justify-between gap-2"><div class="min-w-0"><NuxtLink :to="`/orders/${r.id}`" class="font-semibold underline-offset-2 hover:underline inline-flex items-center min-h-11">VO-{{ r.number }} · {{ r.customer }}</NuxtLink><p class="text-sm text-mute">{{ r.city }} · {{ r.colli }} colli · {{ r.lines }} regels</p></div><StatusBadge :status="r.status" /></div>
           <div class="flex flex-wrap items-center gap-2">
             <label class="text-sm font-medium" :for="`p${r.id}`">Pallets</label><input :id="`p${r.id}`" type="number" min="1" max="99" :value="r.pallets" class="input !w-20" @change="e => put(r, { pallets: +(e.target as HTMLInputElement).value })">
             <select :value="r.deliveryStatus" class="input !w-auto" :aria-label="`Afleverstatus VO-${r.number}`" @change="e => put(r, { deliveryStatus: (e.target as HTMLSelectElement).value })"><option value="GEPLAND">Gepland</option><option value="ONDERWEG">Onderweg</option><option value="AFGELEVERD">Afgeleverd</option></select>

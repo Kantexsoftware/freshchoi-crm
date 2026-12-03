@@ -66,6 +66,11 @@
       <div class="flex flex-wrap gap-2"><button class="btn btn-primary">Opslaan</button><button type="button" class="btn btn-secondary" :disabled="wfBusy" @click="wfTest">{{ wfBusy ? 'Testen…' : 'Test verbinding' }}</button><button type="button" class="btn btn-secondary" @click="wfImp('debtors')">Klanten importeren</button><button type="button" class="btn btn-secondary" @click="wfImp('products')">Producten/prijzen importeren</button></div><p v-if="wfMsg" role="status" class="text-sm font-medium" :class="wfOk ? 'text-leaf-700' : 'text-bad'">{{ wfMsg }}</p></form>
 
     <section class="card p-4 space-y-2"><h2 class="font-heading font-semibold text-lg">Mail</h2><p class="text-sm text-mute">SMTP: {{ s.smtp.configured ? 'ingesteld (' + s.smtp.host + ')' : 'niet ingesteld' }} · site-URL {{ s.siteUrl }}</p></section>
+    <section class="card p-4 space-y-3" aria-labelledby="tvh"><h2 id="tvh" class="font-heading font-semibold text-lg">TV-scherm (magazijn)</h2>
+      <p class="text-mute text-sm">Kiosk-weergave voor een wandscherm op <code>/tv</code>. Het token geeft alleen leestoegang tot totalen (geen prijzen of contactgegevens) en is altijd in te trekken. Het token wordt één keer getoond.</p>
+      <p class="text-sm">Status: <b>{{ tv.active ? 'actief' : 'niet actief' }}</b><span v-if="tv.createdAt"> · aangemaakt {{ new Date(tv.createdAt).toLocaleString('nl-NL') }}</span></p>
+      <div v-if="tvUrl" class="rounded-xl bg-brand-50 border border-brand/40 p-2 text-sm break-all"><p class="font-semibold">TV-link (kopieer nu, wordt niet opnieuw getoond):</p><code data-testid="tv-url">{{ tvUrl }}</code><p class="mt-1 text-mute">Tip: voeg <code>&amp;rotate=20</code> toe om elke 20 s te wisselen tussen twee schermen.</p></div>
+      <div class="flex gap-2 flex-wrap"><button class="btn btn-primary" type="button" @click="tvMake">{{ tv.active ? 'Nieuw token (oude vervalt)' : 'Token genereren' }}</button><button v-if="tv.active" class="btn btn-ghost" type="button" @click="tvRevokeNow">Intrekken</button></div></section>
     <section class="card p-4 space-y-3"><h2 class="font-heading font-semibold text-lg">Demo-data</h2><p class="text-mute">Zet klanten, producten, orders en berichten terug naar de startsituatie. Gebruikers blijven behouden. Alle data is fictief.</p><button class="btn btn-danger" :disabled="busy" @click="reset">{{ busy ? 'Bezig…' : 'Reset demo' }}</button></section>
     </template>
   </div>
@@ -97,5 +102,9 @@ const wfBusy = ref(false), wfMsg = ref(''), wfOk = ref(false)
 async function wfTest() { wfBusy.value = true; try { const r = await api('/api/wefact/test', {}); wfMsg.value = r.message; wfOk.value = r.ok } catch (e: any) { wfMsg.value = e.message; wfOk.value = false } finally { wfBusy.value = false } }
 async function wfImp(what: string) { try { const r = await api('/api/wefact-import', { what }); show(`${r.created} nieuw, ${r.updated} bijgewerkt`) } catch (e: any) { show(e.message, 'err') } }
 async function logo(e: Event) { const file = (e.target as HTMLInputElement).files?.[0]; if (!file) return; const fd = new FormData(); fd.append('file', file); fd.append('kind', 'logo'); await $fetch('/api/upload', { method: 'POST', body: fd }); await refresh() }
+const tv = ref<{ active: boolean; createdAt: string | null }>({ active: false, createdAt: null }), tvUrl = ref('')
+const tvLoad = async () => { tv.value = await $fetch('/api/admin/tv') }; onMounted(tvLoad)
+async function tvMake() { const r: any = await api('/api/admin/tv', { action: 'create' }); tvUrl.value = r.url; await tvLoad() }
+async function tvRevokeNow() { if (!confirm('TV-token intrekken? Het scherm stopt direct.')) return; await api('/api/admin/tv', { action: 'revoke' }); tvUrl.value = ''; await tvLoad() }
 async function reset() { if (!confirm('Alle demo-data terugzetten?')) return; busy.value = true; try { await api('/api/admin/reset'); await clearNuxtData(); show('Demo is gereset') } catch (e: any) { show(e.message, 'err') } finally { busy.value = false } }
 </script>

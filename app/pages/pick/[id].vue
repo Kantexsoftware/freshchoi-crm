@@ -31,11 +31,11 @@
       </div>
       <div class="card p-4 space-y-3" v-if="cur.state === 'OPEN'">
         <QrScanner v-if="cam" @code="c => { cam = false; scan(c) }" @close="cam = false" />
+        <button v-else type="button" class="btn btn-primary btn-lg w-full !min-h-16 text-lg" @click="cam = true"><AppIcon name="scan" />Scan met camera</button>
         <form class="flex gap-2" @submit.prevent="scan(code)">
           <label class="sr-only" for="bc">Barcode</label>
-          <input id="bc" v-model="code" class="input !min-h-14 num" autocomplete="off" placeholder="Scan QR/barcode of typ code (bijv. FC-0004)">
-          <button class="btn btn-secondary !min-h-14"><AppIcon name="scan" />Scan</button>
-          <button type="button" class="btn btn-ghost !min-h-14" aria-label="Scan met camera" @click="cam = true">📷</button>
+          <input id="bc" v-model="code" class="input !min-h-14 num" autocomplete="off" inputmode="text" enterkeyhint="go" placeholder="Handscanner of typ code (bijv. FC-0004)">
+          <button class="btn btn-secondary !min-h-14">Controleer</button>
         </form>
         <div class="grid grid-cols-2 gap-2">
           <button class="btn btn-ghost !min-h-14 text-sm" :disabled="busy" @click="scan(cur.product.barcode)">Simuleer scan: juist artikel</button>

@@ -94,7 +94,7 @@ export const ruleParser: OrderParser = {
     const digits = (s: string) => s.replace(/\D/g, '').slice(-9)
     const addr = (input.fromAddr || '').toLowerCase()
     for (const c of ctx.customers) {
-      if (addr && ((c.phone && digits(c.phone) && digits(c.phone) === digits(addr) && /\d{6,}/.test(addr)) || (c.email && c.email.toLowerCase() === addr))) { customerId = c.id; notes.push(`Klant herkend op ${addr.includes('@') ? 'e-mailadres' : 'telefoonnummer'}`); break }
+      if (addr && ((c.phone && digits(c.phone) && digits(c.phone) === digits(addr) && digits(addr).length >= 6) || (c.email && c.email.toLowerCase() === addr))) { customerId = c.id; notes.push(`Klant herkend op ${addr.includes('@') ? 'e-mailadres' : 'telefoonnummer'}`); break }
     }
     if (!customerId) {
       const hay = norm(`${input.fromName || ''} ${raw}`)

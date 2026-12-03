@@ -96,6 +96,7 @@ model OrderEvent {
   actor String @default("")
 }
 model Message {
+  proposal String @default("")
   waId String @default("")
   deliveryState String @default("")
   byAi Boolean @default(false)

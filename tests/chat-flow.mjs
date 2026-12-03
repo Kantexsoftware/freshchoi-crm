@@ -17,6 +17,7 @@ const mock = http.createServer((req, res) => { let b = ''; req.on('data', d => b
   if (req.url.endsWith('/chat/completions')) { const t = JSON.parse(b).messages.map(m => m.content).join('\n'); const incoming = (t.match(/"""([\s\S]*?)"""/) || [])[1] || ''
     let out = { reply: 'Bedankt! Genoteerd. Klopt dit?', intent: 'ORDER', confidence: 0.95, needsHuman: false, reason: '' }
     if (/klacht|beschadigd/i.test(incoming)) out = { reply: 'Vervelend, we bellen u.', intent: 'COMPLAINT', confidence: 0.9, needsHuman: true, reason: 'klacht' }
+    else if (/wijzig|liever/i.test(incoming)) out = { reply: 'Ik pas het aan naar 9 dozen choisam. Akkoord?', intent: 'CHANGE', confidence: 0.9, needsHuman: false, reason: '', change: { order: null, lines: [{ product: 'Choi sum', qty: 9 }] } }
     else if (/leverdagen|wanneer/i.test(incoming)) out = { reply: 'Wij leveren ma t/m za.', intent: 'QUESTION', confidence: 0.92, needsHuman: false, reason: '' }
     else if (/rare vraag/i.test(incoming)) out = { reply: 'Hm.', intent: 'QUESTION', confidence: 0.3, needsHuman: false, reason: 'onzeker' }
     return res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify(out) } }] })) }
@@ -33,7 +34,7 @@ try {
   const req = async (u, method = 'GET', body) => { const r = await fetch(B + u, { method, headers: { cookie: ck, 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); let j = null; try { j = await r.json() } catch {} return { s: r.status, j } }
   const set = (o) => req('/api/settings', 'PUT', o)
   await set({ 'evolution.baseUrl': `http://localhost:${MP}`, 'evolution.apiKey': 'mock', 'evolution.instance': 'freshchoi', 'wa.mode': 'ALLES', 'ai.intake': '0', 'ai.autoReply': 'CONCEPT', 'ai.hours': '00:00-23:59' })
-  await prisma.message.deleteMany({ where: { extId: { in: ['CU1', 'CU2', 'CU3', 'IN1', 'IN2', 'IN3', 'IN4'] } } })
+  await prisma.message.deleteMany({ where: { extId: { in: ['CU1', 'CU2', 'CU3', 'IN1', 'IN2', 'IN3', 'IN4', 'IN6'] } } })
   await prisma.customer.update({ where: { id: cust.id }, data: { isDemo: false, aiMode: '', needsHuman: false, aiDraft: '' } })
   // --- catch-up met opgenomen findMessages-vorm
   let r = await req('/api/admin/wa-catchup', 'POST', {}); ok(r.s === 200 && r.j.ok && r.j.ingested === 2, `catch-up: 2 nieuwe berichten (fromMe genegeerd, @lid via remoteJidAlt) → ${JSON.stringify(r.j)}`)
@@ -64,6 +65,19 @@ try {
   await req(`/api/chats/${cust.id}`, 'PUT', { needsHuman: false }); await up('IN4', 'rare vraag hoor'); await new Promise(r => setTimeout(r, 1500))
   ok(hits.filter(h => h.u.startsWith('/message/sendText')).length === n + 1, 'lage zekerheid → geen auto-verzending (concept)')
   await prisma.message.updateMany({ where: { customerId: cust.id, byAi: true }, data: { receivedAt: new Date(Date.now() - 2 * 3600_000) } })
+  // --- wijzigingsvoorstel (CHANGE)
+  await req(`/api/chats/${cust.id}`, 'PUT', { aiMode: 'CONCEPT' }); n = hits.filter(h => h.u.startsWith('/message/sendText')).length
+  await prisma.order.create({ data: { customerId: cust.id, deliveryDate: '2026-12-07', status: 'NOG_BEVESTIGEN', number: 9990 + Math.floor(Math.random() * 9), lines: { create: [{ productId: (await prisma.product.findFirst({ where: { name: 'Choi sum' } })).id, qty: 4 }] } } }).catch(() => {})
+  await up('IN6', 'Wijzig graag mijn order naar meer choisam'); await new Promise(r => setTimeout(r, 1500))
+  let chat2 = await req(`/api/chats/${cust.id}`); const pm = chat2.j.messages.find(m => m.proposal?.state === 'OPEN')
+  ok(pm && pm.proposal.changes[0].to === 9 && pm.proposal.editable && hits.filter(h => h.u.startsWith('/message/sendText')).length === n, 'CHANGE: voorstelkaart, niets automatisch uitgevoerd/verstuurd')
+  await prisma.orderLine.updateMany({ where: { orderId: pm.proposal.orderId }, data: { picked: 1 } }); chat2 = await req(`/api/chats/${cust.id}`); const blocked = await req(`/api/chats/${cust.id}/apply`, 'POST', { messageId: pm.id })
+  ok(blocked.s === 409 && chat2.j.messages.find(m => m.id === pm.id).proposal.editable === false, 'na start picken: voorstel 409 en niet editable')
+  await prisma.orderLine.updateMany({ where: { orderId: pm.proposal.orderId }, data: { picked: 0 } })
+  const ap = await req(`/api/chats/${cust.id}/apply`, 'POST', { messageId: pm.id }); const ln = await prisma.orderLine.findFirst({ where: { orderId: pm.proposal.orderId, productId: pm.proposal.changes[0].productId } })
+  ok(ap.s === 200 && ln.qty === 9 && !!(await prisma.orderEvent.findFirst({ where: { orderId: pm.proposal.orderId, text: { contains: 'Wijziging via chat' } } })), 'klik "Pas toe": regel 9 + logboek')
+  ok((await req(`/api/chats/${cust.id}/apply`, 'POST', { messageId: pm.id })).s === 409, 'tweede keer toepassen: 409')
+  await prisma.message.deleteMany({ where: { extId: 'IN6' } }); await prisma.order.deleteMany({ where: { number: { gte: 9990 } } })
   // --- isDemo guard
   await prisma.customer.update({ where: { id: cust.id }, data: { isDemo: true, aiMode: 'AUTO', needsHuman: false } }); n = hits.filter(h => h.u.startsWith('/message/sendText')).length
   r = await req(`/api/chats/${cust.id}/send`, 'POST', { text: 'test naar demo' }); ok(r.j.sendStatus === 'NIET_VERZONDEN' && /demo-klant: niet verzonden/.test(r.j.sendNote) && hits.filter(h => h.u.startsWith('/message/sendText')).length === n, `isDemo: handmatig versturen geblokkeerd (${r.j.sendNote}), geen sendText-call`)

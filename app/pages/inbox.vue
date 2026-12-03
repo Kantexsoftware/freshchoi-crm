@@ -40,6 +40,12 @@
                 <p class="whitespace-pre-line break-words">{{ m.body }}</p>
                 <NuxtLink v-if="m.order && m.order.lines" :to="`/orders/${m.order.id}`" class="mt-2 flex items-center gap-2 rounded-xl bg-gray-50 border border-line px-2 py-2 text-sm min-h-12"><b>VO-{{ m.order.number }}</b><span class="text-mute">{{ m.order.deliveryDate }} · {{ m.order.lines }} regels</span><span class="badge ml-auto bg-gray-100 text-ink">{{ stLabel(m.order.status) }}</span></NuxtLink>
                 <button v-if="m.order && m.order.status === 'NOG_BEVESTIGEN' && m.direction === 'IN' && m.order.lines" type="button" class="btn btn-secondary btn-sm mt-1" :disabled="busy" @click="confirmOrder(m.order.id)">Bevestig order</button>
+                <div v-if="m.proposal && m.proposal.state === 'OPEN'" class="mt-2 rounded-xl border border-brand/40 bg-brand-50 p-2 text-sm" role="group" aria-label="Voorgestelde wijziging">
+                  <p class="font-semibold">✏️ Voorgestelde wijziging VO-{{ m.proposal.number }}</p>
+                  <ul class="mt-1"><li v-for="c in m.proposal.changes" :key="c.productId">{{ c.name }}: {{ c.from }} → <b>{{ c.to === 0 ? 'verwijderen' : c.to }}</b></li><li v-if="m.proposal.deliveryDate">Leverdag: {{ m.proposal.fromDate }} → <b>{{ m.proposal.deliveryDate }}</b></li></ul>
+                  <p v-if="!m.proposal.editable" class="text-red-700 text-xs mt-1">Niet meer mogelijk: order is al in pick.</p>
+                  <div class="flex gap-2 mt-2"><button type="button" class="btn btn-primary btn-sm" :disabled="busy || !m.proposal.editable" @click="applyProposal(m.id)">Pas toe</button><button type="button" class="btn btn-ghost btn-sm" :disabled="busy" @click="dismissProposal(m.id)">Negeren</button></div></div>
+                <p v-else-if="m.proposal" class="mt-1 text-xs text-mute">Voorstel {{ m.proposal.state === 'APPLIED' ? 'toegepast' : 'genegeerd' }} (VO-{{ m.proposal.number }})</p>
                 <p class="text-[11px] text-mute text-right mt-0.5 num">{{ m.byAi ? '🤖 AI · ' : '' }}{{ hm(m.at) }}<span v-if="m.direction === 'OUT'" :class="m.state === 'READ' ? 'text-sky-600' : ''" :aria-label="m.state || m.sendStatus"> {{ ticks(m.state, m.sendStatus) }}</span></p>
                 <p v-if="m.direction === 'OUT' && m.sendStatus === 'NIET_VERZONDEN'" class="text-xs text-red-700">{{ m.note }}</p>
               </div></div>
@@ -90,6 +96,8 @@ const aiDraft = () => run(() => api(`/api/chats/${key.value}/draft`, {}), 'AI-co
 const resolve = () => run(() => api(`/api/chats/${key.value}`, { needsHuman: false }, 'PUT'))
 const setMode = () => run(() => api(`/api/chats/${key.value}`, { aiMode: mode.value }, 'PUT'), 'AI-modus aangepast')
 const confirmOrder = (id: number) => run(() => api(`/api/orders/${id}/confirm`), 'Order bevestigd')
+const applyProposal = (id: number) => run(() => api(`/api/chats/${key.value}/apply`, { messageId: id }), 'Wijziging toegepast')
+const dismissProposal = (id: number) => run(() => api(`/api/chats/${key.value}/apply`, { messageId: id, dismiss: true }))
 const simulate = () => run(async () => { await api('/api/inbox/simulate') }, 'Nieuw bericht ontvangen en herkend')
 const paste = () => run(async () => { await api('/api/inbox', form); form.text = ''; showForm.value = false }, 'Bericht herkend als conceptorder')
 useHead({ title: 'Inbox – Freshchoi OS' })

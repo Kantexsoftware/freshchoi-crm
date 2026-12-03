@@ -1,0 +1,34 @@
+import tailwindcss from '@tailwindcss/vite'
+
+export default defineNuxtConfig({
+  compatibilityDate: '2025-07-15',
+  devtools: { enabled: false },
+  modules: ['@vite-pwa/nuxt'],
+  css: ['@fontsource-variable/inter', '@fontsource/poppins/600.css', '@fontsource/poppins/700.css', '~/assets/css/main.css'],
+  vite: { plugins: [tailwindcss()] },
+  runtimeConfig: { public: { siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3000' } },
+  app: {
+    head: {
+      htmlAttrs: { lang: 'nl' },
+      title: 'Freshchoi OS',
+      meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+        { name: 'theme-color', content: '#386B3A' },
+        { name: 'description', content: 'Freshchoi OS – bestellingen, picken en facturatie (demo met fictieve data)' }
+      ],
+      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/icon.svg' }, { rel: 'apple-touch-icon', href: '/icon-192.png' }]
+    }
+  },
+  nitro: { preset: 'node-server' },
+  pwa: {
+    registerType: 'autoUpdate',
+    manifest: {
+      name: 'Freshchoi OS', short_name: 'Freshchoi', description: 'Bestellingen, picken en facturatie voor Freshchoi',
+      lang: 'nl', start_url: '/', scope: '/', display: 'standalone', orientation: 'portrait', theme_color: '#386B3A', background_color: '#FFFFFF',
+      icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
+    },
+    workbox: { navigateFallback: undefined, globPatterns: ['**/*.{js,css,woff2,svg,png}'] },
+    client: { installPrompt: false },
+    devOptions: { enabled: false }
+  }
+})

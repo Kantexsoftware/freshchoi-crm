@@ -1,0 +1,1 @@
+export default defineEventHandler(async () => (await prisma.customer.findMany({ orderBy: { name: 'asc' }, include: { _count: { select: { orders: true } }, orders: { orderBy: { deliveryDate: 'desc' }, take: 1 } } })).map(c => ({ ...c, lastOrder: c.orders[0]?.deliveryDate ?? null, orders: undefined })))

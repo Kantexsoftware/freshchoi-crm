@@ -1,0 +1,62 @@
+@import "tailwindcss";
+@import "../../../brand/tokens.css";
+
+@theme inline {
+  --color-brand: var(--fc-orange-500);
+  --color-brand-dark: var(--fc-orange-600);
+  --color-brand-50: var(--fc-orange-50);
+  --color-leaf: var(--fc-green-900);
+  --color-leaf-700: var(--fc-green-700);
+  --color-leaf-500: var(--fc-green-500);
+  --color-leaf-300: var(--fc-green-300);
+  --color-leaf-50: var(--fc-green-50);
+  --color-ink: var(--fc-text);
+  --color-mute: #596070;
+  --color-line: #E4E8E1;
+  --color-bad: var(--fc-status-issue);
+  --font-heading: var(--fc-font-heading);
+  --font-sans: 'Inter Variable', var(--fc-font-body);
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body { background: #fff; color: var(--fc-text); font-family: 'Inter Variable', system-ui, sans-serif; overflow-x: hidden; }
+h1, h2, h3, .font-heading { font-family: var(--fc-font-heading); letter-spacing: -0.01em; }
+.num { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--fc-orange-500); outline-offset: 2px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+@layer components {
+  .card { background: #fff; border: 1px solid var(--color-line); border-radius: var(--fc-radius); box-shadow: var(--fc-shadow); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; padding: 0 1.1rem; border-radius: 12px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: background .15s, transform .1s; border: 1px solid transparent; text-align: center; touch-action: manipulation; }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-primary { background: var(--fc-orange-500); color: var(--fc-text); } .btn-primary:hover:not(:disabled) { background: var(--fc-orange-600); }
+  .btn-secondary { background: var(--fc-green-900); color: #fff; } .btn-secondary:hover:not(:disabled) { background: var(--fc-green-700); }
+  .btn-ghost { background: #fff; color: var(--fc-green-900); border-color: var(--color-line); } .btn-ghost:hover:not(:disabled) { background: var(--fc-green-50); }
+  .btn-danger { background: #fff; color: #B91C1C; border-color: #FCA5A5; } .btn-danger:hover:not(:disabled) { background: #FEF2F2; }
+  .btn-sm { min-height: 44px; padding: 0 .85rem; font-size: .925rem; }
+  .btn-lg { min-height: 60px; font-size: 1.125rem; border-radius: 14px; }
+  .input { width: 100%; min-height: 48px; padding: .6rem .85rem; border: 1px solid #C9D1C6; border-radius: 12px; background: #fff; font-size: 16px; }
+  .input:focus { outline: 3px solid var(--fc-orange-500); outline-offset: 0; border-color: var(--fc-orange-500); }
+  .label { display: block; font-size: .875rem; font-weight: 600; margin-bottom: .3rem; color: var(--fc-text); }
+  .badge { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .65rem; border-radius: 999px; font-size: .8125rem; font-weight: 600; white-space: nowrap; line-height: 1.3; }
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th { text-align: left; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--color-mute); padding: .65rem .85rem; border-bottom: 1px solid var(--color-line); }
+  .tbl td { padding: .75rem .85rem; border-bottom: 1px solid #EEF1EB; vertical-align: middle; }
+  .tbl tbody tr:hover { background: #FAFBF8; }
+  .skeleton { background: linear-gradient(90deg, #eef1eb 25%, #f7f9f5 50%, #eef1eb 75%); background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: 10px; }
+  .safe-b { padding-bottom: env(safe-area-inset-bottom); }
+}
+@keyframes sk { to { background-position: -200% 0; } }
+
+/* afdrukken: alleen picklijst */
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+  .card { box-shadow: none; }
+  main { padding: 0 !important; }
+  .print-break { break-inside: avoid; }
+}
+
+.badge.\!bg-brand { color: var(--fc-text) !important; }
+.pick-badge { font-size: 1.125rem !important; padding: .45rem 1rem !important; font-weight: 700; }

@@ -7,3 +7,6 @@ prisma/*.db
 data/
 tsconfig.tsbuildinfo
 next-env.d.ts
+.nuxt/
+.output/
+!.env.example

@@ -25,7 +25,7 @@ export async function ingestMessage(o: { channel: 'WHATSAPP' | 'EMAIL'; text: st
   const parsed = await getParser().parse({ text: o.text, fromName: o.fromName, fromAddr: o.fromAddr, now }, {
     products, customers, lastOrders: cid => past.filter(p => p.customerId === cid)
   })
-  if (o.ai !== false) { const ai = await aiParseOrder(o.text, products, now); if (ai) { parsed.lines = ai.lines as any; if (ai.deliveryDate) parsed.deliveryDate = ai.deliveryDate; parsed.notes.push('AI-herkenning (Hermes) gebruikt') } }
+  if (o.ai !== false) { const ai = await aiParseOrder(o.text, products, now); if (ai) { const have = new Set((ai.lines as any[]).map(l => l.productId)); parsed.lines = [...(ai.lines as any[]), ...parsed.lines.filter(l => l.uncertain && !have.has(l.productId))]; if (ai.deliveryDate) parsed.deliveryDate = ai.deliveryDate; parsed.notes.push('AI-herkenning (Hermes) gebruikt') } }
   const number = await nextNumber()
   const order = await prisma.order.create({
     data: {

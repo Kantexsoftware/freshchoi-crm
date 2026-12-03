@@ -3,6 +3,7 @@ import { PrismaClient } from '@prisma/client'
 const BASE = process.env.BASE || 'http://localhost:3000', prisma = new PrismaClient()
 let fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fail++ }
 const post = (u, b, h = {}) => fetch(BASE + u, { method: 'POST', headers: { 'content-type': 'application/json', ...h }, body: JSON.stringify(b), redirect: 'manual' })
+await prisma.rateHit.deleteMany()
 ok((await fetch(BASE + '/api/orders')).status === 401, 'API zonder cookie → 401')
 ok((await fetch(BASE + '/api/health')).status === 200, '/api/health publiek')
 const pg = await fetch(BASE + '/', { redirect: 'manual' }); ok(pg.status === 302 && pg.headers.get('location') === '/login', 'pagina zonder sessie → redirect /login')

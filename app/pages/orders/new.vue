@@ -11,9 +11,9 @@
     <div class="card p-4 space-y-3">
       <h2 class="font-heading font-semibold">Regels</h2>
       <div v-for="(l, i) in f.lines" :key="i" class="flex gap-2 items-end">
-        <div class="flex-1 min-w-0"><label v-if="i === 0" class="label" for="p0">Product</label><select :id="i === 0 ? 'p0' : undefined" v-model="l.productId" class="input" :aria-label="'Product regel ' + (i + 1)"><option value="">Kies product…</option><option v-for="p in products" :key="p.id" :value="p.id">{{ p.name }} · {{ p.origin === 'EIGEN' ? 'eigen' : p.country }}</option></select></div>
-        <div class="w-24 shrink-0"><label v-if="i === 0" class="label" for="q0">Aantal</label><input :id="i === 0 ? 'q0' : undefined" v-model.number="l.qty" type="number" min="1" inputmode="numeric" class="input" :aria-label="'Aantal regel ' + (i + 1)"></div>
-        <button type="button" class="btn btn-ghost !px-3" :aria-label="'Verwijder regel ' + (i + 1)" @click="f.lines.splice(i, 1)"><AppIcon name="x" :size="20" /></button>
+        <div class="flex-1 min-w-0"><label v-if="i === 0" class="label" for="p0">Product</label><select :id="i === 0 ? 'p0' : undefined" v-model="l.productId" class="input" :aria-label="'Product regel ' + (Number(i) + 1)"><option value="">Kies product…</option><option v-for="p in products" :key="p.id" :value="p.id">{{ p.name }} · {{ p.origin === 'EIGEN' ? 'eigen' : p.country }}</option></select></div>
+        <div class="w-24 shrink-0"><label v-if="i === 0" class="label" for="q0">Aantal</label><input :id="i === 0 ? 'q0' : undefined" v-model.number="l.qty" type="number" min="1" inputmode="numeric" class="input" :aria-label="'Aantal regel ' + (Number(i) + 1)"></div>
+        <button type="button" class="btn btn-ghost !px-3" :aria-label="'Verwijder regel ' + (Number(i) + 1)" @click="f.lines.splice(i, 1)"><AppIcon name="x" :size="20" /></button>
       </div>
       <button type="button" class="btn btn-ghost btn-sm" @click="f.lines.push({ productId: '', qty: 1 })"><AppIcon name="plus" :size="18" />Regel toevoegen</button>
     </div>

@@ -29,7 +29,7 @@ export async function sendPlainMail(to: string, subject: string, text: string) {
 export async function sendLoginCode(to: string, name: string, code: string) {
   const c = useRuntimeConfig()
   if (!c.smtpHost) {
-    console.log(`[auth] code sent (SMTP niet geconfigureerd, geen mail verstuurd) → ${to}${c.devShowCode === '1' || c.devShowCode === 1 ? ` [DEV code ${code}]` : ''}`)
+    console.log(`[auth] code sent (SMTP niet geconfigureerd, geen mail verstuurd) → ${to}${c.devShowCode === '1' || (c.devShowCode as unknown) === 1 ? ` [DEV code ${code}]` : ''}`)
     return false
   }
   const port = Number(c.smtpPort) || 587

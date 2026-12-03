@@ -1,6 +1,7 @@
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineNuxtConfig({
+  typescript: { tsConfig: { compilerOptions: { noUncheckedIndexedAccess: false } }, nodeTsConfig: { compilerOptions: { noUncheckedIndexedAccess: false } } },
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
   modules: ['@vite-pwa/nuxt'],

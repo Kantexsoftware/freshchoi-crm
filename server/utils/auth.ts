@@ -27,8 +27,8 @@ export async function backfillSkus() {
 export function clientIp(e: H3Event) { return getRequestIP(e, { xForwardedFor: true }) || 'onbekend' }
 export function isSecure(e: H3Event) {
   const cfg = useRuntimeConfig(e).cookieSecure
-  if (cfg === 'true' || cfg === true) return true
-  if (cfg === 'false' || cfg === false) return false
+  if (cfg === 'true' || (cfg as unknown) === true) return true
+  if (cfg === 'false' || (cfg as unknown) === false) return false
   return (getRequestHeader(e, 'x-forwarded-proto') || getRequestURL(e).protocol.replace(':', '')) === 'https'
 }
 export async function createSession(e: H3Event, userId: number) {

@@ -21,3 +21,10 @@ Dockerfile in repo root, poort 3000, volume op `/data` (SQLite). Bij lege DB dra
 - AI-herkenning: deterministische regels in `server/utils/parser.ts` (synoniemen, fuzzy, leverdag, "zoals altijd"); later vervangbaar door LLM.
 - Antwoorden aan klanten worden alleen getoond. Geen echte authenticatie (rolkeuze via cookie).
 - Barcode-scan: typen of simulatieknoppen, geen camera.
+
+## Update: auth, integraties (zie ook PR-beschrijving)
+- Inloggen: e-mailcode (6 cijfers, 10 min, 5 pogingen). Gebruikers beheer je in Beheer. Seed-users (idempotent bij elke start): projecten@kantex.nl, tim@freshchoi.com (BEHEER).
+- Env: `NUXT_SMTP_HOST/PORT/SECURE/REQUIRE_TLS/USER/PASS/FROM`, `NUXT_SECRET_KEY` (versleutelt instellingen), `NUXT_PUBLIC_SITE_URL`, `NUXT_AI_BASE_URL/API_KEY/MODEL` (OpenAI-compatibel, Hermes), `NUXT_EVOLUTION_URL/API_KEY/INSTANCE`, `DATABASE_URL=file:/data/freshchoi.db`. Uploads staan in `/data/uploads`.
+- Start: `prisma db push` (niet-destructief) → seed alleen bij lege DB → server. Nooit `npm run seed` in productie (reset).
+- Integraties: WeFact (API v2, simulatie zonder key), Evolution (instance/QR/webhook via Beheer), AI via Hermes (toggles in Beheer, regelparser als fallback).
+- Test: `python3 tests/serve.py` + `node tests/auth-flow.mjs` / `tests/live-integrations.mjs` (lokale credentials, niet in repo).

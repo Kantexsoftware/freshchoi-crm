@@ -28,3 +28,10 @@ Dockerfile in repo root, poort 3000, volume op `/data` (SQLite). Bij lege DB dra
 - Start: `prisma db push` (niet-destructief) → seed alleen bij lege DB → server. Nooit `npm run seed` in productie (reset).
 - Integraties: WeFact (API v2, simulatie zonder key), Evolution (instance/QR/webhook via Beheer), AI via Hermes (toggles in Beheer, regelparser als fallback).
 - Test: `python3 tests/serve.py` + `node tests/auth-flow.mjs` / `tests/live-integrations.mjs` (lokale credentials, niet in repo).
+
+## Inloggen met PIN (primair)
+- Login: e-mail + PIN van 6 cijfers (cijferblok). Secundair: "PIN vergeten? Stuur code per mail" (e-mailcode blijft werken).
+- PIN: scrypt-hash per gebruiker; 5 foute pogingen → 15 min geblokkeerd; IP-limiet 20 pogingen/15 min; zelfde sessiecookie `fc_session`.
+- Beheer → Gebruikers: "PIN instellen/resetten" toont de nieuwe PIN eenmalig (BEHEER only; sessies van die gebruiker worden beëindigd).
+- Bootstrap: env `NUXT_BOOTSTRAP_PINS='email:pin,email:pin'` zet bij boot alleen PIN's voor gebruikers zónder PIN (nooit overschrijven). Verwijder de env daarna.
+- Tests: `tests/pin-flow.mjs`, `tests/pin-bootstrap.py`, `tests/auth-flow.mjs`, `tests/e2e-flow.mjs`, `tests/pick-browser.mjs`, `tests/audit.mjs` (draaien tegen een lokale prod-server met `NUXT_DEV_SHOW_CODE=1`, zie `tests/serve.py`).

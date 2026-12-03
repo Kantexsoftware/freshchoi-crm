@@ -19,6 +19,12 @@ export function codeMail(name: string, code: string) {
   return { subject: `${code} is je inlogcode voor Freshchoi OS`, text, html }
 }
 
+export async function sendPlainMail(to: string, subject: string, text: string) {
+  const c = useRuntimeConfig(); if (!c.smtpHost || !to || to.includes('.example')) return false
+  const port = Number(c.smtpPort) || 587, secure = String(c.smtpSecure) === 'true' || port === 465
+  const t = nodemailer.createTransport({ host: c.smtpHost, port, secure, requireTLS: !secure, auth: c.smtpUser ? { user: c.smtpUser, pass: c.smtpPass } : undefined, connectionTimeout: 10000 })
+  await t.sendMail({ from: c.smtpFrom || c.smtpUser, to, subject, text }); return true
+}
 /** Verstuurt de inlogcode. Zonder SMTP-config: alleen loggen (zonder code, tenzij NUXT_DEV_SHOW_CODE=1). */
 export async function sendLoginCode(to: string, name: string, code: string) {
   const c = useRuntimeConfig()

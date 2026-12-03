@@ -17,6 +17,7 @@ model Customer {
   city String @default("")
   archived Boolean @default(false)
   notes String @default("")
+  debtorCode String @default("")
   prices CustomerPrice[]
   orders Order[]
   messages Message[]
@@ -35,6 +36,7 @@ model Product {
   minStock Int @default(0)
   archived Boolean @default(false)
   sku String @default("")
+  wefactCode String @default("")
   category String @default("")
   supplier String @default("")
   images ProductImage[]

@@ -62,7 +62,7 @@ export async function resetDemo() {
   let i = 0
   for (const [name, syn, origin, country, unit, price, loc, stock, min] of PRODUCTS) {
     i++
-    const p = await prisma.product.create({ data: { name, synonyms: syn, origin, country, unit, price, location: loc, stock, minStock: min, barcode: `8718400${String(i).padStart(3, '0')}${(i * 7) % 10}` } })
+    const p = await prisma.product.create({ data: { name, synonyms: syn, origin, country, unit, price, location: loc, stock, minStock: min, barcode: `8718400${String(i).padStart(3, '0')}${(i * 7) % 10}`, sku: `FC-${String(i).padStart(4, '0')}` } })
     prod[name] = p.id; prodRows[name] = { price, id: p.id }
   }
   const cust: { id: number; name: string; ch: string; profile: [string, number][] }[] = []

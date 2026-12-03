@@ -21,6 +21,9 @@ export async function ensureUsers() {
   for (const u of SEED_USERS) await prisma.user.upsert({ where: { email: u.email }, update: {}, create: u })
 }
 
+export async function backfillSkus() {
+  for (const p of await prisma.product.findMany({ where: { sku: '' } })) await prisma.product.update({ where: { id: p.id }, data: { sku: `FC-${String(p.id).padStart(4, '0')}` } })
+}
 export function clientIp(e: H3Event) { return getRequestIP(e, { xForwardedFor: true }) || 'onbekend' }
 export function isSecure(e: H3Event) {
   const cfg = useRuntimeConfig(e).cookieSecure
@@ -56,7 +59,7 @@ export const addHit = (key: string) => prisma.rateHit.create({ data: { key } })
 export function apiAllowed(role: Role, method: string, path: string) {
   if (role === 'BEHEER') return true
   const write = method !== 'GET' && method !== 'HEAD'
-  if (/^\/api\/(admin|users)(\/|$)/.test(path)) return false
+  if (/^\/api\/(admin|users|settings|wefact-import)(\/|$)/.test(path)) return false
   if (role === 'KANTOOR') return true
   // MAGAZIJN
   if (/^\/api\/(invoices|reports|customers|service|inbox|import|export)(\/|$)/.test(path)) return false

@@ -30,16 +30,18 @@
         <div class="font-heading font-bold text-6xl text-brand num">{{ cur.qty }}<span class="text-2xl text-ink font-semibold"> × {{ cur.product.unit }}</span></div>
       </div>
       <div class="card p-4 space-y-3" v-if="cur.state === 'OPEN'">
+        <QrScanner v-if="cam" @code="c => { cam = false; scan(c) }" @close="cam = false" />
         <form class="flex gap-2" @submit.prevent="scan(code)">
           <label class="sr-only" for="bc">Barcode</label>
-          <input id="bc" v-model="code" class="input !min-h-14 num" inputmode="numeric" autocomplete="off" placeholder="Scan of typ barcode">
+          <input id="bc" v-model="code" class="input !min-h-14 num" autocomplete="off" placeholder="Scan QR/barcode of typ code (bijv. FC-0004)">
           <button class="btn btn-secondary !min-h-14"><AppIcon name="scan" />Scan</button>
+          <button type="button" class="btn btn-ghost !min-h-14" aria-label="Scan met camera" @click="cam = true">📷</button>
         </form>
         <div class="grid grid-cols-2 gap-2">
           <button class="btn btn-ghost !min-h-14 text-sm" :disabled="busy" @click="scan(cur.product.barcode)">Simuleer scan: juist artikel</button>
           <button class="btn btn-danger !min-h-14 text-sm" :disabled="busy" @click="scan(wrongCode())">Simuleer scan: verkeerd artikel</button>
         </div>
-        <p class="text-xs text-mute text-center">Verwachte barcode: <span class="num">{{ cur.product.barcode }}</span></p>
+        <p class="text-xs text-mute text-center">Verwacht: <span class="num">{{ cur.product.sku }}</span> · barcode <span class="num">{{ cur.product.barcode }}</span></p>
       </div>
       <div v-else class="space-y-3">
         <div class="rounded-2xl bg-leaf-50 border border-leaf-500 p-3 text-center font-semibold text-leaf flex items-center justify-center gap-2" role="status"><AppIcon name="check" />Barcode klopt – artikel gescand</div>
@@ -95,6 +97,7 @@ function wrongCode() {
   return other.barcode
 }
 async function go(fn: () => Promise<any>) { busy.value = true; try { return await fn() } catch (e: any) { show(e.message, 'err') } finally { busy.value = false } }
+const cam = ref(false)
 async function scan(c: string) {
   if (!c?.trim()) { show('Scan of typ eerst een barcode', 'err'); return }
   await go(async () => {

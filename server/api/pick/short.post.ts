@@ -9,5 +9,7 @@ export default defineEventHandler(async (e) => {
   await prisma.orderLine.update({ where: { id: line.id }, data: { state: 'TEKORT', picked: found, pickedAt: new Date() } })
   if (found) await moveStock(line.productId, -found, { type: 'PICK', note: `Gepickt (tekort) voor VO-${line.order.number}`, orderId: line.orderId })
   await logEvent(line.orderId, `Tekort gemeld: ${line.product.name} ${found} van ${line.qty}`, 'FOUT')
+  const o2 = await prisma.order.findUnique({ where: { id: line.orderId } })
+  if (o2?.customerId) { await notifyCustomer(o2.id, o2.customerId, `Hoi, helaas hebben we van ${line.product.name} ${found} van de ${line.qty} ${line.product.unit} kunnen leveren voor VO-${o2.number}. Excuses! We nemen contact op over een oplossing.`, `Tekort VO-${o2.number}`); await logEvent(o2.id, `Klant automatisch geïnformeerd over tekort ${line.product.name}`) }
   return { ok: true, found }
 })

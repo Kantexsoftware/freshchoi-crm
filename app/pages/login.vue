@@ -9,13 +9,13 @@
       <p class="text-mute mt-1">{{ step === 1 ? 'Vul je e-mailadres in. Je ontvangt een code van 6 cijfers.' : `We hebben een code gestuurd naar ${email} (als dit adres bij ons bekend is).` }}</p>
       <form v-if="step === 1" class="mt-6 space-y-4" @submit.prevent="request">
         <div><label for="em" class="block text-sm font-medium mb-1">E-mailadres</label>
-          <input id="em" v-model="email" type="email" inputmode="email" autocomplete="email" required class="field" placeholder="naam@bedrijf.nl"></div>
+          <input id="em" v-model="email" type="email" inputmode="email" autocomplete="email" required class="input" placeholder="naam@bedrijf.nl"></div>
         <p v-if="err" role="alert" class="text-sm text-red-700">{{ err }}</p>
         <button class="btn btn-primary w-full" :disabled="busy">{{ busy ? 'Versturen…' : 'Stuur mij een code' }}</button>
       </form>
       <form v-else class="mt-6 space-y-4" @submit.prevent="verify">
         <div><label for="cd" class="block text-sm font-medium mb-1">Code (6 cijfers)</label>
-          <input id="cd" v-model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required class="field text-center text-2xl tracking-[.4em] num" placeholder="000000"></div>
+          <input id="cd" v-model="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required class="input text-center text-2xl tracking-[.4em] num" placeholder="000000"></div>
         <p v-if="err" role="alert" class="text-sm text-red-700">{{ err }}</p>
         <button class="btn btn-primary w-full" :disabled="busy">{{ busy ? 'Controleren…' : 'Inloggen' }}</button>
         <button type="button" class="btn btn-ghost w-full" @click="step = 1; code = ''; err = ''">Ander e-mailadres of nieuwe code</button>

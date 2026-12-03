@@ -18,13 +18,14 @@ function currentActor() { try { return (useEvent().context.user as { name?: stri
 export const logEvent = (orderId: number, text: string, kind = 'INFO', at?: Date) =>
   prisma.orderEvent.create({ data: { orderId, text, kind, actor: currentActor(), ...(at ? { at } : {}) } })
 
-export async function ingestMessage(o: { channel: 'WHATSAPP' | 'EMAIL'; text: string; fromName?: string; fromAddr?: string; subject?: string; receivedAt?: Date }) {
+export async function ingestMessage(o: { channel: 'WHATSAPP' | 'EMAIL'; text: string; fromName?: string; fromAddr?: string; subject?: string; receivedAt?: Date; ai?: boolean }) {
   const now = o.receivedAt ?? new Date()
   const [products, customers] = await Promise.all([prisma.product.findMany({ where: { archived: false } }), prisma.customer.findMany({ where: { archived: false } })])
   const past = await prisma.order.findMany({ where: { status: { not: 'NOG_BEVESTIGEN' }, customerId: { not: null } }, orderBy: { deliveryDate: 'desc' }, include: { lines: true } })
   const parsed = await getParser().parse({ text: o.text, fromName: o.fromName, fromAddr: o.fromAddr, now }, {
     products, customers, lastOrders: cid => past.filter(p => p.customerId === cid)
   })
+  if (o.ai !== false) { const ai = await aiParseOrder(o.text, products, now); if (ai) { parsed.lines = ai.lines as any; if (ai.deliveryDate) parsed.deliveryDate = ai.deliveryDate; parsed.notes.push('AI-herkenning (Hermes) gebruikt') } }
   const number = await nextNumber()
   const order = await prisma.order.create({
     data: {
@@ -82,4 +83,33 @@ export async function summarize(o: Awaited<ReturnType<typeof getOrder>>) {
   if (!o) return null
   const pp = pickProgress(o.lines)
   return { ...o, progress: pp, ...flags(o), total: orderTotals(o.lines, o.status === 'GECONTROLEERD' || o.status === 'BON_AANGEMAAKT', await priceMap(o.customerId)), colli: o.lines.reduce((s, l) => s + l.qty, 0) }
+}
+
+/** Legt bericht in de klantthread vast en verstuurt het via WhatsApp (Evolution) of e-mail als dat is ingesteld. */
+export async function notifyCustomer(orderId: number | null, customerId: number | null, text: string, subject = 'Freshchoi') {
+  const c = customerId ? await prisma.customer.findUnique({ where: { id: customerId } }) : null
+  const channel = c?.channel === 'EMAIL' ? 'EMAIL' : 'WHATSAPP'
+  let sent = false
+  if (c) { try { sent = channel === 'EMAIL' ? await sendPlainMail(c.email, subject, text) : await sendWhatsApp(c.phone, text) } catch { sent = false } }
+  return prisma.message.create({ data: { channel, direction: 'OUT', fromName: 'Freshchoi', customerId, orderId, subject: channel === 'EMAIL' ? subject : '', body: text, status: 'VERWERKT', parseNote: sent ? 'verzonden' : 'alleen vastgelegd (kanaal niet gekoppeld)' } })
+}
+
+/** Strikte validatie van AI-uitvoer; null bij fout/timeout (dan blijft de regelparser). */
+export async function aiParseOrder(text: string, products: { id: number; name: string; synonyms: string }[], now: Date) {
+  const st = await aiStatus().catch(() => null); if (!st?.intake) return null
+  try {
+    const out = await aiComplete('Je zet een bestelbericht van een klant van een Aziatische groentegroothandel om naar JSON. Antwoord ALLEEN met JSON {"deliveryDate":"YYYY-MM-DD"|null,"lines":[{"product":"exacte naam uit de lijst","qty":getal}]}. Gebruik alleen producten uit de lijst. Vandaag is ' + ymd(now) + '.', `Producten: ${products.map(p => p.name + (p.synonyms ? ` (${p.synonyms})` : '')).join('; ')}\n\nBericht:\n${text}`)
+    const j = parseJson(out); if (!Array.isArray(j.lines)) return null
+    const lines = j.lines.map((l: any) => { const p = products.find(x => x.name.toLowerCase() === String(l?.product).toLowerCase()); const q = Math.round(Number(l?.qty)); return p && q > 0 && q < 1000 ? { productId: p.id, qty: q, uncertain: false, hint: '' } : null }).filter(Boolean)
+    if (!lines.length) return null
+    return { lines, deliveryDate: /^\d{4}-\d{2}-\d{2}$/.test(j.deliveryDate || '') ? (j.deliveryDate as string) : null }
+  } catch { return null }
+}
+/** Op de achtergrond: vervang regels van een nog niet bevestigde order door AI-resultaat. */
+export async function aiRefineOrder(orderId: number, text: string) {
+  const o = await prisma.order.findUnique({ where: { id: orderId } }); if (!o || o.status !== 'NOG_BEVESTIGEN') return
+  const products = await prisma.product.findMany({ where: { archived: false } }); const ai = await aiParseOrder(text, products, new Date()); if (!ai) return
+  await prisma.orderLine.deleteMany({ where: { orderId } }); await prisma.orderLine.createMany({ data: ai.lines.map((l: any) => ({ ...l, orderId })) })
+  if (ai.deliveryDate) await prisma.order.update({ where: { id: orderId }, data: { deliveryDate: ai.deliveryDate } })
+  await logEvent(orderId, 'AI-herkenning (Hermes) heeft het concept verfijnd')
 }

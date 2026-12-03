@@ -9,6 +9,6 @@ export default defineEventHandler(async (e) => {
   await prisma.orderLine.updateMany({ where: { orderId: id }, data: { uncertain: false } })
   await prisma.message.updateMany({ where: { orderId: id, direction: 'IN' }, data: { status: 'VERWERKT' } })
   await logEvent(id, 'Order bevestigd door kantoor')
-  await prisma.message.create({ data: { channel: o.channel === 'EMAIL' ? 'EMAIL' : 'WHATSAPP', direction: 'OUT', fromName: 'Freshchoi', customerId: o.customerId, orderId: id, body: `Bedankt! Je bestelling VO-${o.number} voor ${dagLang(o.deliveryDate)} is bevestigd.`, status: 'VERWERKT' } })
+  await notifyCustomer(id, o.customerId, `Bedankt! Je bestelling VO-${o.number} voor ${dagLang(o.deliveryDate)} is bevestigd.`, `Orderbevestiging VO-${o.number}`)
   return { ok: true }
 })

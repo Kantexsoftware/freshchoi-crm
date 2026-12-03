@@ -1,6 +1,6 @@
 import { apiAllowed, pageAllowed, sessionUser } from '../utils/auth'
 
-const PUBLIC_API = /^\/api\/(health|auth\/(request|verify|logout|me))$/
+const PUBLIC_API = /^\/api\/(health|auth\/(request|verify|logout|me)|webhooks\/evolution)$/
 const ASSET = /^\/(_nuxt|__nuxt|_ipx)\/|\.(js|mjs|css|map|png|svg|ico|webp|woff2?|webmanifest|txt|json)$|^\/(sw\.js|manifest\.webmanifest)$/
 export default defineEventHandler(async (e) => {
   const path = getRequestURL(e).pathname

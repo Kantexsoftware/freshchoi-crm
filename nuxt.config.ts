@@ -8,7 +8,7 @@ export default defineNuxtConfig({
   vite: { plugins: [tailwindcss()] },
   runtimeConfig: {
     smtpHost: '', smtpPort: '587', smtpSecure: 'false', smtpRequireTls: 'true', smtpUser: '', smtpPass: '', smtpFrom: '',
-    devShowCode: '', cookieSecure: '',
+    devShowCode: '', cookieSecure: '', secretKey: '', aiProvider: '', aiApiKey: '', aiModel: '',
     public: { siteUrl: 'http://localhost:3000' }
   },
   app: {

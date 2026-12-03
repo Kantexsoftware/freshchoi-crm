@@ -34,6 +34,11 @@ model Product {
   stock Int @default(0)
   minStock Int @default(0)
   archived Boolean @default(false)
+  sku String @default("")
+  category String @default("")
+  supplier String @default("")
+  images ProductImage[]
+  tiers PriceTier[]
   lines OrderLine[]
   prices CustomerPrice[]
 }
@@ -88,6 +93,7 @@ model Message {
   fromAddr String @default("")
   subject String @default("")
   body String
+  attachment String @default("")
   receivedAt DateTime @default(now())
   customerId Int?
   customer Customer? @relation(fields: [customerId], references: [id])
@@ -172,4 +178,25 @@ model RateHit {
   key String
   at DateTime @default(now())
   @@index([key, at])
+}
+model Setting {
+  key String @id
+  value String
+  secret Boolean @default(false)
+  updatedAt DateTime @updatedAt
+}
+model ProductImage {
+  id Int @id @default(autoincrement())
+  productId Int
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  file String
+  main Boolean @default(false)
+  createdAt DateTime @default(now())
+}
+model PriceTier {
+  id Int @id @default(autoincrement())
+  productId Int
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  minQty Int
+  price Float
 }

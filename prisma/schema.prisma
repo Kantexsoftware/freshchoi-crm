@@ -319,3 +319,35 @@ model PushSub {
   auth String
   createdAt DateTime @default(now())
 }
+
+model AssistantConv {
+  id Int @id @default(autoincrement())
+  userId Int
+  title String @default("Nieuw gesprek")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+  msgs AssistantMsg[]
+  actions AssistantAction[]
+  @@index([userId])
+}
+model AssistantMsg {
+  id Int @id @default(autoincrement())
+  convId Int
+  conv AssistantConv @relation(fields: [convId], references: [id], onDelete: Cascade)
+  role String
+  content String
+  tools String @default("")
+  createdAt DateTime @default(now())
+}
+model AssistantAction {
+  id Int @id @default(autoincrement())
+  convId Int
+  conv AssistantConv @relation(fields: [convId], references: [id], onDelete: Cascade)
+  userId Int
+  kind String
+  payload String
+  summary String
+  state String @default("PENDING")
+  result String @default("")
+  createdAt DateTime @default(now())
+}

@@ -20,6 +20,7 @@
       <main class="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-5 pb-28 md:pb-10"><slot /></main>
     </div>
     <NewOrderNotifier />
+    <AssistantDrawer />
     <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-line grid no-print safe-b" :style="{ gridTemplateColumns: `repeat(${bottom.length}, 1fr)` }" aria-label="Hoofdmenu mobiel">
       <NuxtLink v-for="i in bottom" :key="i.to" :to="i.to" class="relative flex flex-col items-center justify-center gap-0.5 min-h-16 text-xs font-medium" :class="isActive(i.to) ? 'text-brand-dark' : 'text-mute'">
         <AppIcon :name="i.icon" :size="24" />{{ i.label }}

@@ -69,6 +69,7 @@ export function apiAllowed(role: Role, method: string, path: string) {
   if (role === 'KANTOOR') return true
   // MAGAZIJN
   if (/^\/api\/(invoices|reports|customers|service|inbox|import|export)(\/|$)/.test(path)) return false
+  if (path.startsWith('/api/assistant')) return true
   if (path.startsWith('/api/pick')) return true
   if (path.startsWith('/api/stock')) return true
   if (path.startsWith('/api/deliveries')) return true

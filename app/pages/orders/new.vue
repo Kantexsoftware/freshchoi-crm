@@ -1,5 +1,5 @@
 <template>
-  <form class="max-w-3xl space-y-5" @submit.prevent="save">
+  <form class="max-w-[720px] space-y-5" @submit.prevent="save">
     <NuxtLink to="/orders" class="btn btn-ghost btn-sm no-print"><AppIcon name="back" :size="18" />Orders</NuxtLink>
     <h1 class="text-2xl sm:text-3xl font-bold">Nieuwe order</h1>
     <div class="card p-4 grid sm:grid-cols-3 gap-4">

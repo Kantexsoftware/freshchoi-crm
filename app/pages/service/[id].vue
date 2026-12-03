@@ -1,5 +1,5 @@
 <template>
-  <div v-if="data" class="max-w-3xl space-y-4">
+  <div v-if="data" class="max-w-4xl space-y-4">
     <NuxtLink to="/service" class="btn btn-ghost btn-sm"><AppIcon name="back" :size="18" />Gesprekken</NuxtLink>
     <div><h1 class="text-2xl font-bold">{{ data.customer.name }}</h1><p class="text-mute text-sm">{{ data.customer.phone }} · {{ data.customer.email }}</p></div>
     <ol class="space-y-3">

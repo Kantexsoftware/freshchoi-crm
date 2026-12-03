@@ -1,5 +1,5 @@
 <template>
-  <div v-if="o" class="space-y-5 max-w-4xl">
+  <div v-if="o" class="grid gap-5 xl:grid-cols-2 items-start [&>*:first-child]:xl:col-span-2">
     <NuxtLink to="/orders" class="btn btn-ghost btn-sm"><AppIcon name="back" :size="18" />Orders</NuxtLink>
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div><h1 class="text-2xl sm:text-3xl font-bold">VO-{{ o.number }}</h1>

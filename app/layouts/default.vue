@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-dvh bg-white">
     <header class="sticky top-0 z-40 bg-leaf text-white no-print" style="padding-top:env(safe-area-inset-top)">
-      <div class="flex items-center gap-3 px-4 sm:px-6 lg:px-8 min-h-14 max-w-[1500px] mx-auto">
+      <div class="flex items-center gap-3 px-4 sm:px-6 lg:px-8 min-h-14">
         <NuxtLink to="/" aria-label="Freshchoi OS start" class="flex items-baseline gap-2 min-h-11 items-center"><Logo :size="26" /><span class="hidden sm:inline text-xs uppercase tracking-widest text-white/70">OS</span></NuxtLink>
         <span class="hidden md:inline badge !bg-white/15 !text-white">Demo · fictieve data</span>
         <div class="flex-1" /><GlobalSearch />
@@ -9,7 +9,7 @@
         <button class="btn !bg-white/15 !text-white border border-white/30 !min-h-11" @click="logout()">Uitloggen</button>
       </div>
     </header>
-    <div class="flex max-w-[1500px] mx-auto">
+    <div class="flex">
       <nav class="hidden md:block w-60 shrink-0 sticky top-14 self-start h-[calc(100dvh-3.5rem)] border-r border-line p-3 overflow-y-auto no-print" aria-label="Hoofdmenu">
         <NuxtLink v-for="i in items" :key="i.to" :to="i.to" class="flex items-center gap-3 px-3 min-h-11 rounded-xl font-medium text-ink hover:bg-leaf-50" active-class="" :class="isActive(i.to) ? '!bg-brand-50 !text-brand-dark' : ''">
           <AppIcon :name="i.icon" :size="20" />{{ i.label }}

@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-screen bg-[var(--fc-bg,#FAFAF7)]">
     <header class="bg-leaf text-white px-4 py-3 safe-t"><span class="font-heading font-bold text-xl">fresh<span class="text-brand">choi</span></span></header>
-    <main class="max-w-lg mx-auto p-4 space-y-4">
+    <main class="max-w-2xl lg:max-w-5xl mx-auto p-4 sm:p-6 space-y-4">
       <p v-if="error" class="card p-4" role="alert">Deze tracking-link is niet (meer) geldig.</p>
       <template v-else-if="d">
         <div class="card p-4 space-y-1"><p class="text-mute text-sm">Bestelling {{ d.order }} · {{ d.customer }}</p>

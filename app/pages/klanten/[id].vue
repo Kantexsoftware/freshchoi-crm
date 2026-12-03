@@ -1,5 +1,5 @@
 <template>
-  <div v-if="c" class="space-y-5 max-w-4xl">
+  <div v-if="c" class="grid gap-5 xl:grid-cols-2 items-start [&>*:first-child]:xl:col-span-2">
     <NuxtLink to="/klanten" class="btn btn-ghost btn-sm"><AppIcon name="back" :size="18" />Klanten</NuxtLink>
     <div class="flex flex-wrap items-center justify-between gap-3"><h1 class="text-2xl sm:text-3xl font-bold">{{ c.name }}</h1><NuxtLink :to="`/service/${c.id}`" class="btn btn-ghost btn-sm"><AppIcon name="chat" :size="18" />Berichten</NuxtLink></div>
     <form class="card p-4 grid sm:grid-cols-2 gap-3" @submit.prevent="save">

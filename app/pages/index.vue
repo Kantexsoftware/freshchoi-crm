@@ -7,13 +7,13 @@
     <DayChips />
     <Skel v-if="!data" :rows="3" />
     <template v-else>
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="grid grid-cols-2 gap-3 md:[grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]">
         <Kpi label="Orders" :value="data.kpi.orders" :sub="`${data.kpi.colli} colli`" />
         <Kpi label="Nog bevestigen" :value="data.kpi.nogBevestigen" :tone="data.kpi.nogBevestigen ? 'text-brand-dark' : 'text-mute'" />
         <Kpi label="Wordt gepickt" :value="data.kpi.wordtGepickt" :tone="data.kpi.wordtGepickt ? 'text-[#9A6A00]' : 'text-mute'" />
         <Kpi label="Gereed" :value="data.kpi.gereed" :sub="`${data.kpi.bonTeMaken} nog zonder bon`" tone="text-leaf-700" />
       </div>
-      <div class="grid lg:grid-cols-3 gap-5">
+      <div class="grid lg:grid-cols-3 gap-5 items-start">
         <section class="card p-4 lg:col-span-2" aria-labelledby="att">
           <h2 id="att" class="font-heading font-semibold text-lg flex items-center gap-2"><AppIcon name="alert" :size="20" class="text-brand" />Vraag aandacht <span class="badge !bg-brand-50 !text-brand-dark">{{ data.attention.length }}</span></h2>
           <p v-if="!data.attention.length" class="text-mute mt-3">Niets om op te letten. Fijne dag!</p>

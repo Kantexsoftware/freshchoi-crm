@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-3xl space-y-5">
+  <div class="grid gap-5 xl:grid-cols-2 2xl:grid-cols-3 items-start [&>*:first-child]:xl:col-span-full">
     <h1 class="text-2xl sm:text-3xl font-bold">Beheer</h1>
     <Skel v-if="!s" />
     <template v-else>

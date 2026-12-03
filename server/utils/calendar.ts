@@ -28,6 +28,11 @@ async function derivedRaw(from: string, to: string): Promise<Raw[]> {
       out.push({ uid: `service-${o.number}@freshchoi-os`, title: `Opvolgen: VO-${o.number} nog bevestigen`, start: `${d}T09:00`, end: `${d}T09:30`, allDay: false, type: 'SERVICE', notes: `${o.customer?.name ?? 'Onbekende klant'} · leverdag ${dagLabel(day)}` })
     }
   }
+  const routes = await prisma.route.findMany({ where: { dag: { gte: from, lte: to } }, include: { stops: { include: { order: { include: { customer: true } } }, orderBy: { seq: 'asc' } } } })
+  for (const r of routes) {
+    if (!r.stops.length) continue
+    out.push({ uid: `rit-${r.id}@freshchoi-os`, title: `${r.name}${r.driverName ? ' · ' + r.driverName : ''} (${r.stops.length} stops)`, start: `${r.dag}T${r.stops[0]!.etaFrom}`, end: `${r.dag}T${r.stops[r.stops.length - 1]!.etaTo}`, allDay: false, type: 'LEVERING', location: r.vehicle, notes: r.stops.map(s => `${s.seq}. ${s.order.customer?.name ?? '?'} ${s.etaFrom}–${s.etaTo} (${s.status})`).join('\n') })
+  }
   return out
 }
 function addMinutes(hhmm: string, m: number) { const [h, mi] = hhmm.split(':').map(Number); const t = (h! * 60 + mi! + m) % 1440; return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` }

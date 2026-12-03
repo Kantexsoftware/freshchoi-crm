@@ -1,5 +1,5 @@
-export const ROLE_LABEL = { KANTOOR: 'Kantoor', MAGAZIJN: 'Magazijn / picker', BEHEER: 'Beheer' } as const
-export const roleHome = (r: string | null) => (r === 'MAGAZIJN' ? '/pick' : '/')
+export const ROLE_LABEL = { KANTOOR: 'Kantoor', MAGAZIJN: 'Magazijn / picker', BEHEER: 'Beheer', CHAUFFEUR: 'Chauffeur' } as const
+export const roleHome = (r: string | null) => (r === 'MAGAZIJN' ? '/pick' : r === 'CHAUFFEUR' ? '/chauffeur' : '/')
 export function useNav() {
   const role = useRole()
   const all = [
@@ -15,6 +15,7 @@ export function useNav() {
     { to: '/producten', label: 'Producten', icon: 'leaf', roles: ['KANTOOR', 'BEHEER'] },
     { to: '/voorraad', label: 'Voorraad', icon: 'stock', roles: ['KANTOOR', 'BEHEER', 'MAGAZIJN'] },
     { to: '/beheer', label: 'Beheer', icon: 'settings', roles: ['BEHEER'] },
+    { to: '/ritten', label: 'Ritten', icon: 'truck', roles: ['KANTOOR', 'BEHEER'] },
     { to: '/agenda', label: 'Agenda', icon: 'cal', roles: ['KANTOOR', 'BEHEER', 'MAGAZIJN'] }
   ]
   const items = computed(() => all.filter(i => role.value && i.roles.includes(role.value)))

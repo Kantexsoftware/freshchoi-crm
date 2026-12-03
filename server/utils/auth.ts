@@ -2,7 +2,7 @@ import { createHash, createHmac, randomBytes, randomInt, scryptSync, timingSafeE
 import type { H3Event } from 'h3'
 import { prisma } from './db'
 
-export type Role = 'BEHEER' | 'KANTOOR' | 'MAGAZIJN'
+export type Role = 'BEHEER' | 'KANTOOR' | 'MAGAZIJN' | 'CHAUFFEUR'
 export const COOKIE = 'fc_session'
 export const sha256 = (s: string) => createHash('sha256').update(s).digest('hex')
 export const hmac = (code: string, salt: string) => createHmac('sha256', salt).update(code).digest('hex')
@@ -59,6 +59,9 @@ export const addHit = (key: string) => prisma.rateHit.create({ data: { key } })
 export function apiAllowed(role: Role, method: string, path: string) {
   if (role === 'BEHEER') return true
   const write = method !== 'GET' && method !== 'HEAD'
+  if (role === 'CHAUFFEUR') return /^\/api\/(driver|auth)(\/|$)/.test(path)
+  if (path.startsWith('/api/driver')) return false
+  if (path.startsWith('/api/routes')) return role === 'KANTOOR'
   if (/^\/api\/(admin|users|settings|wefact-import|wefact)(\/|$)/.test(path)) return false
   if (path.startsWith('/api/agenda')) return true
   if (role === 'KANTOOR') return true
@@ -75,6 +78,8 @@ const MAG_PAGES = /^\/(pick|orders|voorraad|leveringen|zoeken|agenda|login)(\/|$
 export function pageAllowed(role: Role, path: string) {
   if (role === 'BEHEER') return true
   if (path.startsWith('/beheer')) return false
+  if (role === 'CHAUFFEUR') return /^\/(chauffeur|login)(\/|$)/.test(path)
+  if (path.startsWith('/chauffeur')) return false
   if (role === 'KANTOOR') return true
   return MAG_PAGES.test(path) && !path.startsWith('/orders/new')
 }

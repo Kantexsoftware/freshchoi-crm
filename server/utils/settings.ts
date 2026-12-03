@@ -10,6 +10,10 @@ export const DEFAULTS: Record<string, string> = {
   'delivery.days': 'ma,di,wo,do,vr,za', 'delivery.cutoff': '16:00', 'vat.rates': '9,21', 'vat.default': '9',
   'numbering.order': 'VO-', 'numbering.invoice': 'BON-', 'mail.from': 'noreply@kantex.nl',
   'wefact.url': 'https://api.mijnwefact.nl/v2/', 'evolution.baseUrl': '', 'evolution.instance': '',
+  'msg.moment': 'Hallo {klant}, uw bestelling {order} wordt {dag} bezorgd tussen {van} en {tot}. Volg uw levering: {link}',
+  'msg.onderweg': 'Hallo {klant}, uw bestelling {order} is onderweg. Verwachte aankomst {van}–{tot}. Volg: {link}',
+  'msg.bijna': 'Hallo {klant}, onze chauffeur is bijna bij u met bestelling {order}. Volg: {link}',
+  'msg.afgeleverd': 'Hallo {klant}, uw bestelling {order} is afgeleverd. Pakbon: {pakbon}. Bedankt!',
   'ai.intake': '0', 'ai.product': '0', 'ai.reply': '0', 'ai.summary': '0'
 }
 export async function getSettings(): Promise<Record<string, string>> {

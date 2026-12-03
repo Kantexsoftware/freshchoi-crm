@@ -23,6 +23,24 @@
       <button type="button" class="btn btn-danger" @click="regen">Nieuwe link genereren (oude link stopt)</button>
     </section>
 
+    <section class="card p-4 space-y-3" aria-labelledby="th">
+      <h2 id="th" class="font-heading font-semibold text-lg">Tweerichtingskoppeling (Google / Microsoft 365)</h2>
+      <p class="text-sm text-mute">Zet systeem-events in een eigen agenda "Freshchoi OS" en importeert afspraken uit de gekozen agenda. Nieuwe wijzigingen komen binnen via push; elke 5 minuten volgt een controle.</p>
+      <div v-for="p in sync?.providers" :key="p.provider" class="border border-line rounded-xl p-3 space-y-2">
+        <div class="flex flex-wrap items-center gap-2"><b class="mr-auto">{{ p.provider === 'google' ? 'Google Agenda' : 'Microsoft 365 / Outlook' }}</b>
+          <span v-if="p.connected" class="badge bg-leaf-50 text-leaf-700">gekoppeld{{ p.account ? ' · ' + p.account : '' }}</span>
+          <span v-else-if="!p.configured" class="badge bg-gray-100 text-ink">nog niet geconfigureerd</span></div>
+        <a v-if="p.configured && !p.connected" class="btn btn-primary" :href="`/api/oauth/${p.provider}/start`">{{ p.provider === 'google' ? 'Koppel Google' : 'Koppel Microsoft 365' }}</a>
+        <button v-else-if="!p.configured" type="button" class="btn btn-ghost" disabled>{{ p.provider === 'google' ? 'Koppel Google' : 'Koppel Microsoft 365' }} (nog niet geconfigureerd)</button>
+        <div v-if="p.connected" class="space-y-2">
+          <p class="text-sm text-mute">Laatste sync: {{ p.lastSync ? new Date(p.lastSync).toLocaleString('nl-NL') : 'nog niet' }}{{ p.push ? ' · push actief' : ' · alleen polling' }}</p>
+          <p v-if="p.lastError" role="alert" class="text-sm text-red-700">{{ p.lastError }}</p>
+          <div v-if="cals[p.provider]" class="flex gap-2 items-end"><div class="flex-1"><label class="label" :for="`ic${p.provider}`">Importeer uit agenda</label><select :id="`ic${p.provider}`" class="input" :value="p.importCalendarId" @change="(ev: any) => syncAct(p.provider, 'import', ev.target.value)"><option v-for="c in cals[p.provider]" :key="c.id" :value="c.id">{{ c.name }}</option></select></div></div>
+          <div class="flex flex-wrap gap-2"><button type="button" class="btn btn-primary" :disabled="busy" @click="syncAct(p.provider, 'sync')">Nu synchroniseren</button><button type="button" class="btn btn-ghost" @click="loadCals(p.provider)">Agenda kiezen</button><button type="button" class="btn btn-danger" @click="syncAct(p.provider, 'disconnect')">Ontkoppelen</button></div>
+        </div>
+      </div>
+    </section>
+
     <form v-if="form" class="card p-4 grid sm:grid-cols-2 gap-3" aria-labelledby="fh" @submit.prevent="saveEvent">
       <h2 id="fh" class="font-heading font-semibold text-lg sm:col-span-2">{{ form.id ? 'Event bewerken' : 'Nieuw event' }}</h2>
       <div class="sm:col-span-2"><label class="label" for="et">Titel</label><input id="et" v-model="form.title" class="input" required maxlength="120"></div>
@@ -106,6 +124,12 @@ const edit = (e: any) => { err.value = ''; form.value = { id: e.id, title: e.tit
 watch(() => form.value?.allDay, (v, o) => { if (form.value && o !== undefined && v !== o) { form.value.start = form.value.start.slice(0, 10) + (v ? '' : 'T09:00'); form.value.end = form.value.end ? form.value.end.slice(0, 10) + (v ? '' : 'T10:00') : '' } })
 async function saveEvent() { err.value = ''; try { const f = form.value; await api(f.id ? `/api/agenda/events/${f.id}` : '/api/agenda/events', f, f.id ? 'PUT' : 'POST'); show('Event opgeslagen'); form.value = null; await refresh() } catch (e: any) { err.value = e.message } }
 async function remove(e: any) { if (!confirm(`"${e.title}" verwijderen?`)) return; try { await api(`/api/agenda/events/${e.id}`, undefined, 'DELETE'); show('Event verwijderd'); await refresh() } catch (x: any) { show(x.message, 'err') } }
+// tweerichtingskoppeling
+const { data: sync, refresh: refreshSync } = await useAsyncData<any>('calsync', () => $fetch('/api/agenda/sync'))
+const cals = reactive<Record<string, any[]>>({}), busy = ref(false)
+async function loadCals(p: string) { try { cals[p] = (await api('/api/agenda/sync', { provider: p, action: 'calendars' })).calendars } catch (e: any) { show(e.message, 'err') } }
+async function syncAct(p: string, action: string, calendarId?: string) { if (action === 'disconnect' && !confirm('Koppeling verwijderen? Events in de externe agenda blijven staan.')) return; busy.value = true; try { const r = await api('/api/agenda/sync', { provider: p, action, calendarId }); show(action === 'disconnect' ? 'Ontkoppeld' : `Gesynchroniseerd: ${r.pushed ?? 0} verstuurd, ${r.imported ?? 0} geïmporteerd`); await Promise.all([refreshSync(), refresh()]) } catch (e: any) { show(e.message, 'err') } finally { busy.value = false } }
+onMounted(() => { const k = useRoute().query.koppeling; if (k) show(k === 'ok' ? 'Agenda gekoppeld' : 'Koppelen mislukt', k === 'ok' ? 'ok' : 'err') })
 // koppelen
 const showLink = ref(false), link = reactive({ url: '', webcal: '' })
 async function loadLink(regenerate = false) { Object.assign(link, await api('/api/agenda/link', { regenerate })) }

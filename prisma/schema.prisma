@@ -64,6 +64,7 @@ model Order {
   events OrderEvent[]
   invoice Invoice?
   messages Message[]
+  stop Stop?
 }
 model OrderLine {
   id Int @id @default(autoincrement())
@@ -220,6 +221,7 @@ model CalEvent {
   notes String @default("")
   type String @default("AFSPRAAK")
   userId Int?
+  ext String @default("")
   status String @default("ACTIVE")
   seq Int @default(0)
   createdAt DateTime @default(now())
@@ -233,4 +235,64 @@ model CalState {
   gone Boolean @default(false)
   modified DateTime @default(now())
   data String
+}
+
+model Route {
+  id Int @id @default(autoincrement())
+  dag String
+  name String @default("Rit 1")
+  driverId Int?
+  driverName String @default("")
+  vehicle String @default("")
+  status String @default("GEPLAND")
+  startedAt DateTime?
+  lat Float?
+  lng Float?
+  locAt DateTime?
+  stops Stop[]
+}
+model Stop {
+  id Int @id @default(autoincrement())
+  routeId Int
+  route Route @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  orderId Int @unique
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  seq Int
+  etaFrom String @default("07:00")
+  etaTo String @default("09:00")
+  token String @unique
+  status String @default("INGEPLAND")
+  deliveredAt DateTime?
+  note String @default("")
+  photo String @default("")
+  signature String @default("")
+  sentMoment Boolean @default(false)
+}
+
+model CalLink {
+  id Int @id @default(autoincrement())
+  userId Int
+  provider String
+  accountEmail String @default("")
+  accessEnc String
+  refreshEnc String
+  expiresAt DateTime
+  calendarId String @default("")
+  importCalendarId String @default("primary")
+  channelId String @default("")
+  resourceId String @default("")
+  subId String @default("")
+  subExpires DateTime?
+  syncToken String @default("")
+  lastSync DateTime?
+  lastError String @default("")
+  @@unique([userId, provider])
+}
+model CalPush {
+  id Int @id @default(autoincrement())
+  linkId Int
+  uid String
+  extId String
+  sig String
+  @@unique([linkId, uid])
 }

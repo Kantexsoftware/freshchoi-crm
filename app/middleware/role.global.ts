@@ -3,7 +3,9 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (!me.value || import.meta.client === false) {
     try { me.value = (await $fetch<{ user: Me }>('/api/auth/me', { headers: useRequestHeaders(['cookie']) })).user } catch { me.value = null }
   }
+  if (to.path.startsWith('/t/')) return
   if (!me.value && to.path !== '/login') return navigateTo('/login')
   if (me.value && to.path === '/login') return navigateTo(roleHome(me.value.role))
+  if (me.value?.role === 'CHAUFFEUR' && !to.path.startsWith('/chauffeur')) return navigateTo('/chauffeur')
   if (me.value?.role === 'MAGAZIJN' && to.path === '/') return navigateTo('/pick')
 })

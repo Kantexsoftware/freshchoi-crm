@@ -11,7 +11,7 @@
       <div><label class="label" for="c">Contactpersoon</label><input id="c" v-model="f.contact" class="input"></div>
       <div><label class="label" for="p">Telefoon</label><input id="p" v-model="f.phone" class="input" inputmode="tel"></div>
       <div><label class="label" for="e">E-mail</label><input id="e" v-model="f.email" class="input" type="email"></div>
-      <div><label class="label" for="s">Plaats</label><input id="s" v-model="f.city" class="input"></div>
+      <div><label class="label" for="s">Plaats</label><input id="s" v-model="f.city" class="input"><button type="button" class="btn btn-ghost btn-sm mt-1" :disabled="!f.city" @click="geo">📍 {{ c?.lat != null ? 'Locatie opnieuw bepalen' : 'Locatie bepalen (voor routetijd)' }}</button><p v-if="geoMsg" class="text-xs text-mute">{{ geoMsg }}</p></div>
       <div><label class="label" for="k">Kanaal</label><select id="k" v-model="f.channel" class="input"><option value="WHATSAPP">WhatsApp</option><option value="EMAIL">E-mail</option><option value="TELEFOON">Telefoon</option></select></div>
       <div class="sm:col-span-2"><button class="btn btn-secondary">Opslaan</button></div>
     </form>
@@ -23,6 +23,8 @@
 <script setup lang="ts">
 const id = useRoute().params.id
 const { data: c } = await useFetch<any>(`/api/customers/${id}`)
+const geoMsg = ref('')
+async function geo() { try { await $fetch(`/api/customers/${id}`, { method: 'PUT', body: { ...f } }); const r: any = await $fetch(`/api/customers/${id}/geocode`, { method: 'POST' }); geoMsg.value = `Locatie opgeslagen (${r.precisie})` } catch (e: any) { geoMsg.value = e?.statusMessage || 'Mislukt' } }
 const f = reactive({ name: c.value?.name, contact: c.value?.contact, phone: c.value?.phone, email: c.value?.email, city: c.value?.city, channel: c.value?.channel })
 const { show } = useToast()
 async function save() { try { await api(`/api/customers/${id}`, f, 'PUT'); show('Klant opgeslagen') } catch (e: any) { show(e.message, 'err') } }

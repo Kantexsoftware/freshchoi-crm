@@ -7,6 +7,7 @@
         <div class="card p-4 space-y-1"><p class="text-mute text-sm">Bestelling {{ d.order }} · {{ d.customer }}</p>
           <h1 class="text-2xl font-bold">{{ d.problem ? 'Levering niet gelukt' : ['Ingepland', 'Onderweg', 'Bijna bij u', 'Afgeleverd'][d.step] }}</h1>
           <p v-if="d.status !== 'AFGELEVERD' && !d.problem" class="text-lg">Verwacht tussen <b class="num">{{ d.etaFrom }}</b> en <b class="num">{{ d.etaTo }}</b></p>
+          <p v-if="d.route" class="text-lg" data-testid="eta">Rijtijd nog ca. <b class="num">{{ d.route.minutes }} min</b> ({{ d.route.km }} km, indicatief)</p>
           <p v-if="d.status === 'ONDERWEG' && d.stopsBefore" class="text-mute">Nog {{ d.stopsBefore }} stop(s) voor u.</p>
           <p v-if="d.problem" class="text-mute">Neem contact met ons op om een nieuw moment af te spreken.</p></div>
         <ol class="card p-4 flex justify-between" aria-label="Voortgang"><li v-for="(s, i) in d.steps" :key="s" class="flex-1 text-center text-xs"><span class="mx-auto mb-1 w-8 h-8 rounded-full grid place-items-center font-bold" :class="+i <= d.step && !d.problem ? 'bg-leaf text-white' : 'bg-gray-200 text-mute'" :aria-current="+i === d.step ? 'step' : undefined">{{ +i < d.step ? '✓' : +i + 1 }}</span>{{ s }}</li></ol>
@@ -20,12 +21,13 @@
 </template>
 <script setup lang="ts">
 definePageMeta({ layout: false })
-const route = useRoute(), mapEl = ref<HTMLElement>()
+const cfg = useRuntimeConfig(), route = useRoute(), mapEl = ref<HTMLElement>()
 const { data: d, error, refresh } = await useAsyncData<any>('track', () => $fetch<any>(`/api/t/${route.params.token}`))
 usePolling(() => refresh(), 10000)
-let map: any, marker: any
+let map: any, marker: any, line: any, destM: any
 async function draw() { if (!d.value?.loc || !mapEl.value) return; const L = (await import('leaflet')).default; await import('leaflet/dist/leaflet.css'); const p: [number, number] = [d.value.loc.lat, d.value.loc.lng]
-  if (!map) { map = L.map(mapEl.value).setView(p, 14); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map); marker = L.circleMarker(p, { radius: 9, color: '#386B3A', fillColor: '#F57B20', fillOpacity: 1 }).addTo(map) } else { marker.setLatLng(p); map.panTo(p) } }
+  if (!map) { map = L.map(mapEl.value).setView(p, 14); L.tileLayer(cfg.public.mapTileUrl, { maxZoom: 19, attribution: cfg.public.mapAttribution }).addTo(map); marker = L.circleMarker(p, { radius: 9, color: '#386B3A', fillColor: '#F57B20', fillOpacity: 1 }).addTo(map) } else { marker.setLatLng(p); if (!d.value.route) map.panTo(p) }
+  const L2 = L; if (d.value.route) { line?.remove(); destM?.remove(); line = L2.polyline(d.value.route.points, { color: '#F57B20', weight: 5, opacity: .85 }).addTo(map); destM = L2.circleMarker([d.value.dest.lat, d.value.dest.lng], { radius: 8, color: '#386B3A', fillColor: '#fff', fillOpacity: 1, weight: 4 }).addTo(map); map.fitBounds(line.getBounds(), { padding: [24, 24] }) } }
 watch(() => d.value?.loc, () => nextTick(draw), { immediate: false }); onMounted(() => nextTick(draw))
 useHead({ title: 'Uw levering – Freshchoi', meta: [{ name: 'robots', content: 'noindex' }] })
 </script>

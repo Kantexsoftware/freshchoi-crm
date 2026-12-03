@@ -21,6 +21,8 @@ model Customer {
   email String @default("")
   channel String @default("WHATSAPP")
   city String @default("")
+  lat Float?
+  lng Float?
   archived Boolean @default(false)
   notes String @default("")
   debtorCode String @default("")

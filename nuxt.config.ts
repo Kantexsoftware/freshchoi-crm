@@ -9,8 +9,8 @@ export default defineNuxtConfig({
   vite: { plugins: [tailwindcss()] },
   runtimeConfig: {
     smtpHost: '', smtpPort: '587', smtpSecure: 'false', smtpRequireTls: 'true', smtpUser: '', smtpPass: '', smtpFrom: '',
-    devShowCode: '', cookieSecure: '', secretKey: '', googleClientId: '', googleClientSecret: '', msClientId: '', msClientSecret: '', msTenant: 'common', evolutionUrl: '', evolutionApiKey: '', evolutionInstance: '', publicUrl: '', aiBaseUrl: '', aiApiKey: '', aiModel: '',
-    public: { siteUrl: 'http://localhost:3000' }
+    devShowCode: '', cookieSecure: '', secretKey: '', googleClientId: '', googleClientSecret: '', msClientId: '', msClientSecret: '', msTenant: 'common', evolutionUrl: '', evolutionApiKey: '', evolutionInstance: '', publicUrl: '', aiBaseUrl: '', aiApiKey: '', aiModel: '', osrmUrl: '', geocodeUrl: 'https://nominatim.openstreetmap.org',
+    public: { siteUrl: 'http://localhost:3000', mapTileUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', mapAttribution: '© OpenStreetMap' }
   },
   app: {
     head: {

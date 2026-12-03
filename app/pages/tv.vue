@@ -20,7 +20,7 @@ function connect() {
 async function drawMap() {
   const rs = d.value?.routes.filter(r => r.lat != null && r.lng != null) || []; if (!mapEl.value || !rs.length) return
   if (!L) { L = (await import('leaflet')).default; await import('leaflet/dist/leaflet.css') }
-  if (!map) { map = L.map(mapEl.value, { zoomControl: false, attributionControl: true }); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(map); layer = L.layerGroup().addTo(map) }
+  if (!map) { map = L.map(mapEl.value, { zoomControl: false, attributionControl: true }); L.tileLayer(useRuntimeConfig().public.mapTileUrl, { maxZoom: 18, attribution: useRuntimeConfig().public.mapAttribution }).addTo(map); layer = L.layerGroup().addTo(map) }
   layer.clearLayers(); const pts: [number, number][] = []
   for (const r of rs) { const p: [number, number] = [r.lat!, r.lng!]; pts.push(p); L.circleMarker(p, { radius: 12, color: '#386B3A', fillColor: '#F57B20', fillOpacity: .95, weight: 3 }).bindTooltip(`${r.name}${r.driver ? ' · ' + r.driver : ''}`, { permanent: true, direction: 'top' }).addTo(layer) }
   map.fitBounds(pts, { maxZoom: 13, padding: [30, 30] }); map.invalidateSize()

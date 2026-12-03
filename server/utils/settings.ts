@@ -14,6 +14,10 @@ export const DEFAULTS: Record<string, string> = {
   'msg.onderweg': 'Hallo {klant}, uw bestelling {order} is onderweg. Verwachte aankomst {van}–{tot}. Volg: {link}',
   'msg.bijna': 'Hallo {klant}, onze chauffeur is bijna bij u met bestelling {order}. Volg: {link}',
   'msg.afgeleverd': 'Hallo {klant}, uw bestelling {order} is afgeleverd. Pakbon: {pakbon}. Bedankt!',
+  'wa.mode': 'KLANTEN',
+  'wa.allowlist': '+31103220410, +31629142001',
+  'wa.ignored': '0',
+  'wa.lastWebhook': '',
   'ai.intake': '0', 'ai.product': '0', 'ai.reply': '0', 'ai.summary': '0'
 }
 export async function getSettings(): Promise<Record<string, string>> {

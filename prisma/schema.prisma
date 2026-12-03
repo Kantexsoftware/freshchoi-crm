@@ -89,6 +89,7 @@ model OrderEvent {
   actor String @default("")
 }
 model Message {
+  extId String @default("")
   id Int @id @default(autoincrement())
   channel String
   direction String @default("IN")

@@ -18,7 +18,7 @@ export default defineEventHandler(async (e) => {
     if (!f) { await evo('/instance/create', 'POST', { instanceName: c.instance, integration: 'WHATSAPP-BAILEYS', qrcode: true }); created = true; f = await find() }
     const hookUrl = `${siteUrl}/api/webhooks/evolution`
     let hook: any = null; try { hook = await evo(`/webhook/find/${inst}`) } catch {}
-    if (siteUrl && (!hook || hook.url !== hookUrl || hook.enabled === false)) {
+    if (siteUrl) { // altijd opnieuw zetten met het huidige geheim (voorkomt 401 door oud geheim)
       let secret = c.secret; if (!secret) { secret = randomBytes(24).toString('hex'); await setSetting('evolution.webhookSecret', secret) }
       const body = { webhook: { enabled: true, url: hookUrl, byEvents: false, base64: true, headers: { 'x-webhook-secret': secret }, events: ['MESSAGES_UPSERT'] } }
       try { await evo(`/webhook/set/${inst}`, 'POST', body) } catch { await evo(`/webhook/set/${inst}`, 'POST', { enabled: true, url: hookUrl, webhookByEvents: false, webhookBase64: true, headers: { 'x-webhook-secret': secret }, events: ['MESSAGES_UPSERT'] }) }

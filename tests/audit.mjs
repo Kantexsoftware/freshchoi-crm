@@ -6,11 +6,13 @@ const B = process.env.BASE || 'http://localhost:3417', prisma = new PrismaClient
 const admin = await login(B)
 await fetch(B + '/api/users', { method: 'POST', headers: { cookie: admin, 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Magazijn Test', email: 'magazijn@example.com', role: 'MAGAZIJN' }) })
 const mag = await login(B, 'magazijn@example.com')
+await fetch(B + '/api/users', { method: 'POST', headers: { cookie: admin, 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Chauffeur Test', email: 'chauffeur.audit@example.com', role: 'CHAUFFEUR' }) })
+const chf = await login(B, 'chauffeur.audit@example.com')
 const o = await (await fetch(B + '/api/orders', { headers: { cookie: admin } })).json()
 const first = (o.orders || o)[0]; const pr = await prisma.product.findFirst({ where: { archived: false } }), cu = await prisma.customer.findFirst({ where: { archived: false } })
-const pages = { BEHEER: ['/', '/inbox', '/orders', '/orders/new', '/orders/picklijst', `/orders/${first.id}`, '/pick', '/leveringen', '/rapportage', '/facturatie', '/klanten', `/klanten/${cu.id}`, '/service', `/service/${cu.id}`, '/producten', `/producten/${pr.id}`, '/voorraad', '/beheer', '/meer'], MAGAZIJN: ['/', '/pick', '/orders', '/leveringen', '/voorraad', '/facturatie', '/beheer'] }
+const pages = { CHAUFFEUR: ['/chauffeur'],  BEHEER: ['/', '/inbox', '/orders', '/orders/new', '/orders/picklijst', `/orders/${first.id}`, '/pick', '/leveringen', '/ritten', '/agenda', '/rapportage', '/facturatie', '/klanten', `/klanten/${cu.id}`, '/service', `/service/${cu.id}`, '/producten', `/producten/${pr.id}`, '/voorraad', '/beheer', '/meer'], MAGAZIJN: ['/', '/pick', '/orders', '/leveringen', '/voorraad', '/facturatie', '/beheer'] }
 const browser = await chromium.launch(); const findings = [], skipped = new Set()
-for (const [role, ck] of [['BEHEER', admin], ['MAGAZIJN', mag]]) for (const [w, h] of [[1440, 900], [390, 844]]) {
+for (const [role, ck] of [['BEHEER', admin], ['MAGAZIJN', mag], ['CHAUFFEUR', chf]]) for (const [w, h] of [[1440, 900], [390, 844]]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 500 }); const [n, v] = ck.split('='); await ctx.addCookies([{ name: n, value: v, url: B }])
   for (const path of pages[role]) {
     const p = await ctx.newPage(); const errs = []; p.on('console', m => m.type() === 'error' && errs.push(m.text().slice(0, 120))); p.on('pageerror', e => errs.push('JS ' + e.message.slice(0, 120))); p.on('response', r => { if (r.status() >= 400 && !r.url().includes('/api/auth/me')) errs.push(r.status() + ' ' + r.url().replace(B, '')) })

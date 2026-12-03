@@ -2,10 +2,14 @@ export default defineEventHandler(async (e) => {
   const { lineId, barcode } = await readBody(e)
   const line = await prisma.orderLine.findUnique({ where: { id: +lineId }, include: { product: true, order: true } })
   if (!line) throw createError({ statusCode: 404 })
-  if (line.order.status === 'BEVESTIGD') { await prisma.order.update({ where: { id: line.orderId }, data: { status: 'WORDT_GEPICKT' } }); await logEvent(line.orderId, 'Picken gestart') }
+  if (!['BEVESTIGD', 'WORDT_GEPICKT'].includes(line.order.status)) throw createError({ statusCode: 400, statusMessage: 'Deze order kan niet (meer) gepickt worden' })
+  if (line.order.paused) throw createError({ statusCode: 400, statusMessage: 'Picken is gepauzeerd – hervat eerst' })
+  const me = requireUser(e)
+  if (line.order.status === 'BEVESTIGD') { await prisma.order.update({ where: { id: line.orderId }, data: { status: 'WORDT_GEPICKT', ...(line.order.pickerId ? {} : { pickerId: me.id, pickerName: me.name }) } }); await logEvent(line.orderId, `Picken gestart door ${me.name}`) }
+  else if (!line.order.pickerId) await prisma.order.update({ where: { id: line.orderId }, data: { pickerId: me.id, pickerName: me.name } })
   const code = String(barcode || '').trim()
   if (code === line.product.barcode) {
-    if (line.state === 'OPEN') await prisma.orderLine.update({ where: { id: line.id }, data: { state: 'GESCAND' } })
+    if (line.state === 'OPEN') await prisma.orderLine.update({ where: { id: line.id }, data: { state: 'GESCAND', pickedAt: new Date() } })
     return { ok: true }
   }
   const other = await prisma.product.findUnique({ where: { barcode: code } })

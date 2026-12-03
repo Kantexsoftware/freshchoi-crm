@@ -5,10 +5,8 @@
         <NuxtLink to="/" aria-label="Freshchoi OS start" class="flex items-baseline gap-2 min-h-11 items-center"><Logo :size="26" /><span class="hidden sm:inline text-xs uppercase tracking-widest text-white/70">OS</span></NuxtLink>
         <span class="hidden md:inline badge !bg-white/15 !text-white">Demo · fictieve data</span>
         <div class="flex-1" />
-        <label class="sr-only" for="roleSel">Rol</label>
-        <select id="roleSel" :value="role" class="rounded-lg bg-white/15 text-white border border-white/30 px-3 min-h-11 text-sm font-medium max-w-[11rem]" @change="switchRole(($event.target as HTMLSelectElement).value)">
-          <option v-for="(l, k) in ROLE_LABEL" :key="k" :value="k" class="text-ink">{{ l }}</option>
-        </select>
+        <span class="hidden sm:block text-sm text-white/90 text-right leading-tight"><b class="block">{{ me?.name }}</b><span class="text-white/70 text-xs">{{ ROLE_LABEL[me?.role || 'KANTOOR'] }}</span></span>
+        <button class="btn !bg-white/15 !text-white border border-white/30 !min-h-11" @click="logout()">Uitloggen</button>
       </div>
     </header>
     <div class="flex max-w-[1500px] mx-auto">
@@ -36,5 +34,5 @@ const { data, refresh } = await useFetch<any>('/api/dashboard', { key: 'navcount
 const inboxCount = computed(() => data.value?.inbox || 0)
 usePolling(refresh, 8000)
 const isActive = (to: string) => to === '/' ? route.path === '/' : route.path === to || route.path.startsWith(to + '/')
-function switchRole(r: string) { role.value = r as any; navigateTo(roleHome(r)) }
+const me = useMe()
 </script>

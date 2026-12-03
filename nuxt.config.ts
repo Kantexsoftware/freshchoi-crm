@@ -6,7 +6,11 @@ export default defineNuxtConfig({
   modules: ['@vite-pwa/nuxt'],
   css: ['@fontsource-variable/inter', '@fontsource/poppins/600.css', '@fontsource/poppins/700.css', '~/assets/css/main.css'],
   vite: { plugins: [tailwindcss()] },
-  runtimeConfig: { public: { siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3000' } },
+  runtimeConfig: {
+    smtpHost: '', smtpPort: '587', smtpSecure: 'false', smtpRequireTls: 'true', smtpUser: '', smtpPass: '', smtpFrom: '',
+    devShowCode: '', cookieSecure: '',
+    public: { siteUrl: 'http://localhost:3000' }
+  },
   app: {
     head: {
       htmlAttrs: { lang: 'nl' },
@@ -19,7 +23,7 @@ export default defineNuxtConfig({
       link: [{ rel: 'icon', type: 'image/svg+xml', href: '/icon.svg' }, { rel: 'apple-touch-icon', href: '/icon-192.png' }]
     }
   },
-  nitro: { preset: 'node-server' },
+  nitro: { preset: 'node-server', experimental: { asyncContext: true } },
   pwa: {
     registerType: 'autoUpdate',
     manifest: {

@@ -1,0 +1,1 @@
+export default defineEventHandler(async () => prisma.user.findMany({ orderBy: [{ active: 'desc' }, { name: 'asc' }], select: { id: true, email: true, name: true, role: true, active: true, createdAt: true, _count: { select: { sessions: true } } } }))

@@ -15,6 +15,9 @@ model Customer {
   email String @default("")
   channel String @default("WHATSAPP")
   city String @default("")
+  archived Boolean @default(false)
+  notes String @default("")
+  prices CustomerPrice[]
   orders Order[]
   messages Message[]
 }
@@ -30,7 +33,9 @@ model Product {
   location String @default("")
   stock Int @default(0)
   minStock Int @default(0)
+  archived Boolean @default(false)
   lines OrderLine[]
+  prices CustomerPrice[]
 }
 model Order {
   id Int @id @default(autoincrement())
@@ -41,6 +46,12 @@ model Order {
   channel String @default("HANDMATIG")
   status String @default("NOG_BEVESTIGEN")
   note String @default("")
+  pickerId Int?
+  pickerName String @default("")
+  paused Boolean @default(false)
+  pallets Int @default(1)
+  deliveryStatus String @default("GEPLAND")
+  deliveredAt DateTime?
   createdAt DateTime @default(now())
   lines OrderLine[]
   events OrderEvent[]
@@ -58,6 +69,7 @@ model OrderLine {
   state String @default("OPEN")
   uncertain Boolean @default(false)
   hint String @default("")
+  pickedAt DateTime?
 }
 model OrderEvent {
   id Int @id @default(autoincrement())
@@ -66,6 +78,7 @@ model OrderEvent {
   at DateTime @default(now())
   kind String @default("INFO")
   text String
+  actor String @default("")
 }
 model Message {
   id Int @id @default(autoincrement())
@@ -92,6 +105,12 @@ model Invoice {
   wefactId String
   syncStatus String @default("gesimuleerd")
   subtotal Float
+  status String @default("CONCEPT")
+  sentAt DateTime?
+  paidAt DateTime?
+  creditAmount Float @default(0)
+  creditNumber String @default("")
+  creditNote String @default("")
   createdAt DateTime @default(now())
 }
 model StockMove {
@@ -99,5 +118,58 @@ model StockMove {
   productId Int
   qty Int
   note String
+  type String @default("ONTVANGST")
+  supplier String @default("")
+  country String @default("")
+  batch String @default("")
+  user String @default("")
+  stockAfter Int @default(0)
+  orderId Int?
   at DateTime @default(now())
+}
+
+model CustomerPrice {
+  id Int @id @default(autoincrement())
+  customerId Int
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  productId Int
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  price Float
+  @@unique([customerId, productId])
+}
+model User {
+  id Int @id @default(autoincrement())
+  email String @unique
+  name String
+  role String @default("KANTOOR")
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  codes LoginCode[]
+  sessions Session[]
+}
+model LoginCode {
+  id Int @id @default(autoincrement())
+  userId Int
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  salt String
+  hash String
+  devCode String?
+  attempts Int @default(0)
+  expiresAt DateTime
+  usedAt DateTime?
+  createdAt DateTime @default(now())
+}
+model Session {
+  id Int @id @default(autoincrement())
+  userId Int
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+model RateHit {
+  id Int @id @default(autoincrement())
+  key String
+  at DateTime @default(now())
+  @@index([key, at])
 }

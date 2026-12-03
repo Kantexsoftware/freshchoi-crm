@@ -1,0 +1,75 @@
+import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto'
+import type { H3Event } from 'h3'
+import { prisma } from './db'
+
+export type Role = 'BEHEER' | 'KANTOOR' | 'MAGAZIJN'
+export const COOKIE = 'fc_session'
+export const sha256 = (s: string) => createHash('sha256').update(s).digest('hex')
+export const hmac = (code: string, salt: string) => createHmac('sha256', salt).update(code).digest('hex')
+export const safeEq = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b))
+export const newCode = () => String(randomInt(0, 1_000_000)).padStart(6, '0')
+export const newToken = () => randomBytes(32).toString('hex')
+export const normEmail = (s: unknown) => String(s ?? '').trim().toLowerCase()
+export const validEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s) && s.length < 200
+
+export const SEED_USERS: { email: string; name: string; role: Role }[] = [
+  { email: 'projecten@kantex.nl', name: 'Kantex', role: 'BEHEER' },
+  { email: 'tim@freshchoi.com', name: 'Tim Morin', role: 'BEHEER' }
+]
+/** Idempotent: maakt ontbrekende gebruikers aan, laat bestaande (rol/actief) ongemoeid. */
+export async function ensureUsers() {
+  for (const u of SEED_USERS) await prisma.user.upsert({ where: { email: u.email }, update: {}, create: u })
+}
+
+export function clientIp(e: H3Event) { return getRequestIP(e, { xForwardedFor: true }) || 'onbekend' }
+export function isSecure(e: H3Event) {
+  const cfg = useRuntimeConfig(e).cookieSecure
+  if (cfg === 'true' || cfg === true) return true
+  if (cfg === 'false' || cfg === false) return false
+  return (getRequestHeader(e, 'x-forwarded-proto') || getRequestURL(e).protocol.replace(':', '')) === 'https'
+}
+export async function createSession(e: H3Event, userId: number) {
+  const token = newToken()
+  const maxAge = 60 * 60 * 24 * 30
+  await prisma.session.create({ data: { userId, tokenHash: sha256(token), expiresAt: new Date(Date.now() + maxAge * 1000) } })
+  setCookie(e, COOKIE, token, { httpOnly: true, secure: isSecure(e), sameSite: 'lax', path: '/', maxAge })
+}
+export async function sessionUser(e: H3Event) {
+  const t = getCookie(e, COOKIE)
+  if (!t) return null
+  const s = await prisma.session.findUnique({ where: { tokenHash: sha256(t) }, include: { user: true } })
+  if (!s || s.expiresAt < new Date() || !s.user.active) return null
+  return { id: s.user.id, email: s.user.email, name: s.user.name, role: s.user.role as Role }
+}
+export function requireUser(e: H3Event) {
+  const u = e.context.user as { id: number; email: string; name: string; role: Role } | undefined
+  if (!u) throw createError({ statusCode: 401, statusMessage: 'Niet ingelogd' })
+  return u
+}
+/** Telt hit en geeft aantal in venster terug (vóór deze hit). */
+export async function hits(key: string, seconds: number) {
+  return prisma.rateHit.count({ where: { key, at: { gt: new Date(Date.now() - seconds * 1000) } } })
+}
+export const addHit = (key: string) => prisma.rateHit.create({ data: { key } })
+
+/** Rolrechten op API-paden (server-side). */
+export function apiAllowed(role: Role, method: string, path: string) {
+  if (role === 'BEHEER') return true
+  const write = method !== 'GET' && method !== 'HEAD'
+  if (/^\/api\/(admin|users)(\/|$)/.test(path)) return false
+  if (role === 'KANTOOR') return true
+  // MAGAZIJN
+  if (/^\/api\/(invoices|reports|customers|service|inbox|import|export)(\/|$)/.test(path)) return false
+  if (path.startsWith('/api/pick')) return true
+  if (path.startsWith('/api/stock')) return true
+  if (path.startsWith('/api/deliveries')) return true
+  if (write) return false
+  return /^\/api\/(dashboard|days|orders|products|search|auth)/.test(path)
+}
+const MAG_PAGES = /^\/(pick|orders|voorraad|leveringen|zoeken|login)(\/|$)/
+export function pageAllowed(role: Role, path: string) {
+  if (role === 'BEHEER') return true
+  if (path.startsWith('/beheer')) return false
+  if (role === 'KANTOOR') return true
+  return MAG_PAGES.test(path) && !path.startsWith('/orders/new')
+}

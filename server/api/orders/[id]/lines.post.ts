@@ -15,6 +15,9 @@ export default defineEventHandler(async (e) => {
     else await prisma.orderLine.create({ data: { orderId: id, productId: +b.productId, qty: +b.qty } })
     await logEvent(id, 'Regel toegevoegd')
   } else if (b.op === 'customer') { await prisma.order.update({ where: { id }, data: { customerId: +b.customerId } }); await prisma.message.updateMany({ where: { orderId: id }, data: { customerId: +b.customerId } }); await logEvent(id, 'Klant gekoppeld') }
-  else if (b.op === 'date') { await prisma.order.update({ where: { id }, data: { deliveryDate: b.deliveryDate } }); await logEvent(id, `Leverdag gewijzigd naar ${dagLang(b.deliveryDate)}`) }
+  else if (b.op === 'note') { await prisma.order.update({ where: { id }, data: { note: String(b.note || '').slice(0, 500) } }); await logEvent(id, 'Opmerking aangepast') }
+  else if (b.op === 'date') {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.deliveryDate))) throw createError({ statusCode: 400, statusMessage: 'Kies een geldige leverdag' })
+    await prisma.order.update({ where: { id }, data: { deliveryDate: b.deliveryDate } }); await logEvent(id, `Leverdag gewijzigd naar ${dagLang(b.deliveryDate)}`) }
   return { ok: true }
 })

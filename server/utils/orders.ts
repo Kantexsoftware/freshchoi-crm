@@ -14,12 +14,13 @@ export async function nextNumber() {
   const m = await prisma.order.aggregate({ _max: { number: true } })
   return (m._max.number ?? 1000) + 1
 }
+function currentActor() { try { return (useEvent().context.user as { name?: string } | undefined)?.name ?? '' } catch { return '' } }
 export const logEvent = (orderId: number, text: string, kind = 'INFO', at?: Date) =>
-  prisma.orderEvent.create({ data: { orderId, text, kind, ...(at ? { at } : {}) } })
+  prisma.orderEvent.create({ data: { orderId, text, kind, actor: currentActor(), ...(at ? { at } : {}) } })
 
 export async function ingestMessage(o: { channel: 'WHATSAPP' | 'EMAIL'; text: string; fromName?: string; fromAddr?: string; subject?: string; receivedAt?: Date }) {
   const now = o.receivedAt ?? new Date()
-  const [products, customers] = await Promise.all([prisma.product.findMany(), prisma.customer.findMany()])
+  const [products, customers] = await Promise.all([prisma.product.findMany({ where: { archived: false } }), prisma.customer.findMany({ where: { archived: false } })])
   const past = await prisma.order.findMany({ where: { status: { not: 'NOG_BEVESTIGEN' }, customerId: { not: null } }, orderBy: { deliveryDate: 'desc' }, include: { lines: true } })
   const parsed = await getParser().parse({ text: o.text, fromName: o.fromName, fromAddr: o.fromAddr, now }, {
     products, customers, lastOrders: cid => past.filter(p => p.customerId === cid)
@@ -52,8 +53,13 @@ export function replyText(o: { customerName: string; deliveryDate: string; lines
 export async function getOrder(id: number) {
   return prisma.order.findUnique({ where: { id }, include: orderInclude })
 }
-export const orderTotals = (lines: { qty: number; picked: number; product: { price: number } }[], usePicked: boolean) =>
-  lines.reduce((s, l) => s + (usePicked ? l.picked : l.qty) * l.product.price, 0)
+export async function priceMap(customerId: number | null | undefined) {
+  if (!customerId) return new Map<number, number>()
+  return new Map((await prisma.customerPrice.findMany({ where: { customerId } })).map(p => [p.productId, p.price]))
+}
+export const linePrice = (l: { productId: number; product: { price: number } }, pm: Map<number, number>) => pm.get(l.productId) ?? l.product.price
+export const orderTotals = (lines: { productId: number; qty: number; picked: number; product: { price: number } }[], usePicked: boolean, pm: Map<number, number> = new Map()) =>
+  lines.reduce((s, l) => s + (usePicked ? l.picked : l.qty) * linePrice(l, pm), 0)
 
 export function flags(o: { customerId: number | null; lines: { uncertain: boolean }[]; messages?: { parseNote: string }[]; status: string }) {
   if (o.status !== 'NOG_BEVESTIGEN') return { unclear: false, check: false }
@@ -64,7 +70,7 @@ export const todayYmd = () => ymd(new Date())
 
 export async function shortages(fromDay: string) {
   const lines = await prisma.orderLine.findMany({
-    where: { state: { in: ['OPEN', 'GESCAND'] }, order: { deliveryDate: { gte: fromDay }, status: { in: ['NOG_BEVESTIGEN', 'BEVESTIGD', 'WORDT_GEPICKT'] } } },
+    where: { state: { in: ['OPEN', 'GESCAND'] }, order: { deliveryDate: { gte: fromDay }, status: { in: ['NOG_BEVESTIGEN', 'BEVESTIGD', 'WORDT_GEPICKT'] } }, product: { archived: false } },
     include: { product: true }
   })
   const m = new Map<number, { product: typeof lines[0]['product']; demand: number }>()
@@ -75,5 +81,5 @@ export function pickProgress(lines: { state: string }[]) { return { done: lines.
 export async function summarize(o: Awaited<ReturnType<typeof getOrder>>) {
   if (!o) return null
   const pp = pickProgress(o.lines)
-  return { ...o, progress: pp, ...flags(o), total: orderTotals(o.lines, o.status === 'GECONTROLEERD' || o.status === 'BON_AANGEMAAKT'), colli: o.lines.reduce((s, l) => s + l.qty, 0) }
+  return { ...o, progress: pp, ...flags(o), total: orderTotals(o.lines, o.status === 'GECONTROLEERD' || o.status === 'BON_AANGEMAAKT', await priceMap(o.customerId)), colli: o.lines.reduce((s, l) => s + l.qty, 0) }
 }

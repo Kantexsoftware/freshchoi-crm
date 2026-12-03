@@ -1,4 +1,7 @@
-export const useRole = () => useCookie<'KANTOOR' | 'MAGAZIJN' | 'BEHEER' | null>('fc_role', { default: () => null, maxAge: 60 * 60 * 24 * 30, sameSite: 'lax' })
+export type Me = { id: number; email: string; name: string; role: 'KANTOOR' | 'MAGAZIJN' | 'BEHEER' } | null
+export const useMe = () => useState<Me>('me', () => null)
+export const useRole = () => { const me = useMe(); return computed(() => me.value?.role ?? null) }
+export async function logout() { try { await $fetch('/api/auth/logout', { method: 'POST' }) } catch {} ; useMe().value = null; await navigateTo('/login') }
 export const useDag = () => useState<string>('dag', () => todayStr())
 export function usePolling(fn: () => unknown, ms = 5000) {
   let t: ReturnType<typeof setInterval>

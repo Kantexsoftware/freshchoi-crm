@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto'
+import { createHash, createHmac, randomBytes, randomInt, scryptSync, timingSafeEqual } from 'node:crypto'
 import type { H3Event } from 'h3'
 import { prisma } from './db'
 
@@ -76,4 +76,21 @@ export function pageAllowed(role: Role, path: string) {
   if (path.startsWith('/beheer')) return false
   if (role === 'KANTOOR') return true
   return MAG_PAGES.test(path) && !path.startsWith('/orders/new')
+}
+
+// ---- PIN (scrypt, per gebruiker gezouten) ----
+export const validPin = (s: string) => /^\d{6}$/.test(s)
+export function hashPin(pin: string) { const salt = randomBytes(16).toString('hex'); return `s1$${salt}$${scryptSync(pin, salt, 32).toString('hex')}` }
+export function checkPin(pin: string, stored: string) {
+  const [v, salt, h] = stored.split('$'); if (v !== 's1' || !salt || !h) return false
+  return safeEq(scryptSync(pin, salt, 32).toString('hex'), h)
+}
+export const newPin = () => newCode()
+/** Bootstrap: NUXT_BOOTSTRAP_PINS='email:pin,email:pin' — zet alleen PIN's voor gebruikers zonder PIN, overschrijft nooit. */
+export async function bootstrapPins() {
+  const raw = process.env.NUXT_BOOTSTRAP_PINS || ''; let n = 0
+  for (const part of raw.split(',')) { const i = part.indexOf(':'); if (i < 1) continue
+    const email = normEmail(part.slice(0, i)), pin = part.slice(i + 1).trim(); if (!validPin(pin)) continue
+    const u = await prisma.user.findUnique({ where: { email } }); if (u && !u.pinHash) { await prisma.user.update({ where: { id: u.id }, data: { pinHash: hashPin(pin) } }); n++ } }
+  return n
 }

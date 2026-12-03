@@ -5,6 +5,7 @@ import { PrismaClient } from '@prisma/client'
 const B = process.env.BASE || 'http://localhost:3417', prisma = new PrismaClient()
 const admin = await login(B)
 await fetch(B + '/api/users', { method: 'POST', headers: { cookie: admin, 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Magazijn Test', email: 'magazijn@example.com', role: 'MAGAZIJN' }) })
+await prisma.user.updateMany({ where: { email: { in: ['magazijn@example.com', 'chauffeur.audit@example.com'] } }, data: { active: true } })
 const mag = await login(B, 'magazijn@example.com')
 await fetch(B + '/api/users', { method: 'POST', headers: { cookie: admin, 'content-type': 'application/json' }, body: JSON.stringify({ name: 'Chauffeur Test', email: 'chauffeur.audit@example.com', role: 'CHAUFFEUR' }) })
 const chf = await login(B, 'chauffeur.audit@example.com')

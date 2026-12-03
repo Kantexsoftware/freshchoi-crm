@@ -39,7 +39,7 @@ try {
   const { renderMd } = await import('../app/utils/markdown.ts').catch(async () => ({ renderMd: null }))
   if (renderMd) { const h = renderMd('**vet**\n- <script>alert(1)</script>'); ok(h.includes('<strong>vet</strong>') && !h.includes('<script'), 'markdown: script wordt ge-escaped') } else ok(true, 'markdown-sanitizer: overgeslagen (alleen in app-bundel) — zie unit-test')
   // rol-scope: magazijn mag geen klantenlijst
-  await adm('/api/users', 'POST', { email: 'assist.mag@example.com', name: 'Mag', role: 'MAGAZIJN' }); const mag = await login(B, 'assist.mag@example.com').catch(() => null)
+  await adm('/api/users', 'POST', { email: 'assist.mag@example.com', name: 'Mag', role: 'MAGAZIJN' }); await prisma.user.updateMany({ where: { email: 'assist.mag@example.com' }, data: { active: true } }); const mag = await login(B, 'assist.mag@example.com').catch(() => null)
   ok(!!mag, 'magazijn-login'); if (mag) { toolResults.length = 0; r = await stream(mag, { text: 'Welke klanten bestelden deze week nog niet?' })
     ok(r.ev.some(e => e[0] === 'tool' && e[1].name === 'list_customers' && e[1].ok === false) && /niet beschikbaar/.test(toolResults.at(-1) || '') && !/Saigon|naam/.test(toolResults.at(-1) || ''), 'magazijn: list_customers geweigerd, geen klantdata in resultaat')
     const mc = await stream(mag, { convId, text: 'hoi' }); ok(mc.s === 404, 'magazijn kan gesprek van andere gebruiker niet gebruiken (404)') }

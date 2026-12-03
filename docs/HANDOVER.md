@@ -42,3 +42,13 @@ Dockerfile in repo root, poort 3000, volume op `/data` (SQLite). Bij lege DB dra
 - Systeemevents (afgeleid uit orders): leverdag, cut-off, pick-sessie, route, service-opvolging. Eenrichtingsverkeer (systeem → agenda); Google ververst elke paar uur, Outlook ca. 1–3 uur.
 - Test: `node tests/agenda-flow.mjs` (valideert met node-ical).
 - NIET gebouwd: tweerichtings-sync via Google/Microsoft API (OAuth), bezorgmomenten/tracking/chauffeursweergave.
+
+## Ronde 7: chat, meldingen, assistent, TV, tracking
+- **Inbox = WhatsApp-Web-chat** (`/inbox`): per chat Handmatig/Concept/Automatisch (overschrijft de globale instelling in Beheer → "AI-antwoorden in de inbox"). Automatisch versturen alleen naar bekende, niet-demo klanten bij hoge zekerheid; anders concept + "Mens nodig". Wijzigingsvoorstellen (CHANGE) verschijnen als kaart; toepassen kan alleen vóór het picken.
+- **WhatsApp-privacy**: standaard alleen bekende klanten + testnummers; groepen, status, eigen berichten genegeerd. Catch-up via Evolution `/chat/findMessages` bij opstart en elke 2 min.
+- **Nieuwe-order-melding**: SSE (`/api/notify/stream`) met 5 s-poll als terugval, nav-badge, web-push (VAPID-sleutel wordt automatisch aangemaakt en versleuteld bewaard).
+- **AI-assistent** (`/assistent` + zwevende knop): streamt via Hermes (`NUXT_AI_*`); alleen-lezen tools per rol; schrijfacties altijd als bevestigingskaart. Orb-loader is eigen CSS (zie THIRD_PARTY.md).
+- **TV-kiosk** (`/tv?token=…&rotate=20`): token genereren/intrekken in Beheer → TV-scherm; alleen hash opgeslagen, geen prijzen/contactgegevens in de data.
+- **Tracking**: `NUXT_MAP_TILE_URL`-achtige instellingen (`mapTileUrl`), optioneel `NUXT_OSRM_URL` voor route+rijtijd; klantlocatie via knop "Locatie bepalen" (Nominatim, plaatsniveau, `NUXT_GEOCODE_URL`). Zonder OSRM-URL werkt tracking zoals voorheen. Let op: de openbare OSM-tegelserver is niet bedoeld voor zwaar productiegebruik.
+- **Seed bij eerste start**: `prisma/seed.ts --if-empty` is gerepareerd (ontbrekende import crashte op een lege database). Verificatie: verse SQLite → "Demo-data geladen: 66 orders, 20 producten, 25 klanten".
+- **Niet geverifieerd**: geluid/Notification-permissie in echte browsers, echte web-push op een toestel, echte Evolution-payloads buiten de opgenomen vorm, Hermes tool-calls met echte modellen (tests gebruiken een mock; echte Hermes streamt wel SSE).

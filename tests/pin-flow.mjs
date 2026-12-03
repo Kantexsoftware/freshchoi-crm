@@ -20,7 +20,16 @@ x = await post('/api/auth/pin', { email, pin: '222222' }); ok(x.status === 400, 
 x = await post('/api/auth/pin', { email, pin: r.pin }); ok(x.status === 423, 'lockout: juiste PIN na 5 fouten geweigerd (' + x.status + ')')
 await prisma.user.update({ where: { id: u.id }, data: { pinLockedUntil: new Date(Date.now() - 1000) } })
 x = await post('/api/auth/pin', { email, pin: r.pin }); ok(x.status === 200, 'na 15 min lockout vervalt → inloggen kan weer')
-await prisma.rateHit.deleteMany(); let last = 0; for (let i = 0; i < 22; i++) last = (await post('/api/auth/pin', { email: 'ip@example.com', pin: '123456' })).status; ok(last === 429, 'IP-rate-limit na 20 pogingen → 429')
+// alleen PIN, zonder e-mailadres
+await prisma.rateHit.deleteMany()
+x = await post('/api/auth/pin', { pin: r.pin }); const js = await x.json(); ok(x.status === 200 && js.user?.email === email && /fc_session=/.test(x.headers.get('set-cookie') || ''), 'alleen PIN (geen e-mail) → ingelogd als juiste gebruiker')
+x = await post('/api/auth/pin', { pin: '000001' }); ok(x.status === 400, 'alleen PIN, onbekende PIN → 400')
+const other = await prisma.user.findFirst({ where: { email: { not: email }, role: 'BEHEER' } })
+x = await post(`/api/users/${other.id}/pin`, { pin: r.pin }, admin); ok(x.status === 409, 'dubbele PIN bij andere gebruiker geweigerd (409)')
+await prisma.user.update({ where: { id: u.id }, data: { active: false } }); await prisma.rateHit.deleteMany()
+x = await post('/api/auth/pin', { pin: r.pin }); ok(x.status === 400, 'gedeactiveerde gebruiker kan niet met PIN inloggen')
+await prisma.user.update({ where: { id: u.id }, data: { active: true } })
+await prisma.rateHit.deleteMany(); let last = 0; for (let i = 0; i < 12; i++) last = (await post('/api/auth/pin', { pin: '123457' })).status; ok(last === 429, 'IP-rate-limit na 10 pogingen → 429')
 await prisma.rateHit.deleteMany()
 // bootstrap: via de boot-functie
 process.env.NUXT_BOOTSTRAP_PINS = `${email}:654321,projecten@kantex.nl:123456`

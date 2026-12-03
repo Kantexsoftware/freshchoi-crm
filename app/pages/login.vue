@@ -7,18 +7,16 @@
     <div class="flex-1 px-4 sm:px-6 py-8 max-w-md w-full mx-auto">
       <h1 class="text-2xl font-bold">Inloggen</h1>
       <template v-if="mode === 'pin'">
-        <p class="text-mute mt-1">Vul je e-mailadres en PIN van 6 cijfers in.</p>
+        <p class="text-mute mt-1">Tik je persoonlijke PIN van 6 cijfers.</p>
         <form class="mt-6 space-y-4" @submit.prevent="loginPin">
-          <div><label for="em" class="block text-sm font-medium mb-1">E-mailadres</label>
-            <input id="em" v-model="email" type="email" inputmode="email" autocomplete="username" required class="input" placeholder="naam@bedrijf.nl"></div>
-          <div><span id="pl" class="block text-sm font-medium mb-1">PIN</span>
+          <div><span id="pl" class="block text-sm font-medium mb-1 text-center">PIN</span>
             <div class="flex justify-center gap-2 my-2" role="img" :aria-label="`${pin.length} van 6 cijfers ingevoerd`"><span v-for="i in 6" :key="i" class="w-4 h-4 rounded-full border-2 border-leaf" :class="i <= pin.length ? 'bg-leaf' : ''" /></div>
             <input v-model="pin" class="sr-only" inputmode="numeric" autocomplete="current-password" maxlength="6" aria-labelledby="pl" @input="pin = pin.replace(/\D/g, '')">
             <div class="grid grid-cols-3 gap-2" role="group" aria-label="Toetsenbord">
               <button v-for="k in keys" :key="k" type="button" class="btn btn-ghost !min-h-16 !text-2xl font-heading border border-line" :aria-label="k === '⌫' ? 'Wis laatste cijfer' : k" @click="press(k)">{{ k }}</button>
             </div></div>
           <p v-if="err" role="alert" class="text-sm text-red-700">{{ err }}</p>
-          <button class="btn btn-primary w-full" :disabled="busy || pin.length !== 6 || !email">{{ busy ? 'Controleren…' : 'Inloggen' }}</button>
+          <button class="btn btn-primary w-full" :disabled="busy || pin.length !== 6">{{ busy ? 'Controleren…' : 'Inloggen' }}</button>
           <button type="button" class="btn btn-ghost w-full" @click="mode = 'mail'; err = ''; pin = ''">PIN vergeten? Stuur code per mail</button>
         </form>
       </template>
@@ -48,9 +46,12 @@ definePageMeta({ layout: false })
 const mode = ref<'pin' | 'mail'>('pin'), pin = ref(''), keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫']
 const email = ref(''), code = ref(''), step = ref(1), err = ref(''), busy = ref(false)
 function press(k: string) { if (k === 'C') pin.value = ''; else if (k === '⌫') pin.value = pin.value.slice(0, -1); else if (pin.value.length < 6) pin.value += k }
+// automatisch inloggen zodra 6 cijfers zijn ingetikt
+watch(pin, v => { if (v.length === 6 && !busy.value && mode.value === 'pin') loginPin() })
 async function loginPin() {
+  if (busy.value) return
   err.value = ''; busy.value = true
-  try { const r = await api('/api/auth/pin', { email: email.value, pin: pin.value }); useMe().value = r.user; await navigateTo(roleHome(r.user.role)) } catch (e: any) { err.value = e.message; pin.value = '' } finally { busy.value = false }
+  try { const r = await api('/api/auth/pin', { pin: pin.value }); useMe().value = r.user; await navigateTo(roleHome(r.user.role)) } catch (e: any) { err.value = e.message; pin.value = '' } finally { busy.value = false }
 }
 async function request() {
   err.value = ''; busy.value = true

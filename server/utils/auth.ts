@@ -59,7 +59,7 @@ export const addHit = (key: string) => prisma.rateHit.create({ data: { key } })
 export function apiAllowed(role: Role, method: string, path: string) {
   if (role === 'BEHEER') return true
   const write = method !== 'GET' && method !== 'HEAD'
-  if (/^\/api\/(admin|users|settings|wefact-import)(\/|$)/.test(path)) return false
+  if (/^\/api\/(admin|users|settings|wefact-import|wefact)(\/|$)/.test(path)) return false
   if (role === 'KANTOOR') return true
   // MAGAZIJN
   if (/^\/api\/(invoices|reports|customers|service|inbox|import|export)(\/|$)/.test(path)) return false

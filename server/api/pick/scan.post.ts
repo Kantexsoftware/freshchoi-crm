@@ -9,7 +9,7 @@ export default defineEventHandler(async (e) => {
   else if (!line.order.pickerId) await prisma.order.update({ where: { id: line.orderId }, data: { pickerId: me.id, pickerName: me.name } })
   const code = String(barcode || '').trim().replace(/^FC:/i, '')
   if (code === line.product.barcode || (line.product.sku && code.toLowerCase() === line.product.sku.toLowerCase())) {
-    if (line.state === 'OPEN') await prisma.orderLine.update({ where: { id: line.id }, data: { state: 'GESCAND', pickedAt: new Date() } })
+    if (line.state === 'OPEN') await prisma.orderLine.update({ where: { id: line.id }, data: { state: 'GESCAND', pickedAt: new Date() } }), await logEvent(line.orderId, `Gescand: ${line.product.name} (juist artikel)`, 'PICK')
     return { ok: true }
   }
   const other = await prisma.product.findFirst({ where: { OR: [{ barcode: code }, { sku: code }] } })

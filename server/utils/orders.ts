@@ -34,7 +34,7 @@ export async function ingestMessage(o: { channel: 'WHATSAPP' | 'EMAIL'; text: st
     }
   })
   await logEvent(order.id, `Bericht ontvangen via ${o.channel === 'WHATSAPP' ? 'WhatsApp' : 'e-mail'}`, 'INFO', now)
-  await logEvent(order.id, `AI-herkenning: conceptorder voor ${dagLang(parsed.deliveryDate)} (${parsed.confidence.toLowerCase()} zekerheid)`, 'INFO', now)
+  await logEvent(order.id, `Herkenning (regelparser): conceptorder voor ${dagLang(parsed.deliveryDate)} (${parsed.confidence.toLowerCase()} zekerheid)`, 'INFO', now)
   const msg = await prisma.message.create({
     data: { channel: o.channel, direction: 'IN', fromName: o.fromName ?? '', fromAddr: o.fromAddr ?? '', subject: o.subject ?? '', body: o.text, receivedAt: now, customerId: parsed.customerId, orderId: order.id, status: 'NIEUW', parseNote: parsed.notes.join(' · ') }
   })
@@ -85,13 +85,25 @@ export async function summarize(o: Awaited<ReturnType<typeof getOrder>>) {
   return { ...o, progress: pp, ...flags(o), total: orderTotals(o.lines, o.status === 'GECONTROLEERD' || o.status === 'BON_AANGEMAAKT', await priceMap(o.customerId)), colli: o.lines.reduce((s, l) => s + l.qty, 0) }
 }
 
-/** Legt bericht in de klantthread vast en verstuurt het via WhatsApp (Evolution) of e-mail als dat is ingesteld. */
+/** Legt bericht in de klantthread vast en verstuurt het: WhatsApp (Evolution sendText) als gekoppeld, anders e-mail; status wordt eerlijk opgeslagen. */
 export async function notifyCustomer(orderId: number | null, customerId: number | null, text: string, subject = 'Freshchoi') {
   const c = customerId ? await prisma.customer.findUnique({ where: { id: customerId } }) : null
-  const channel = c?.channel === 'EMAIL' ? 'EMAIL' : 'WHATSAPP'
-  let sent = false
-  if (c) { try { sent = channel === 'EMAIL' ? await sendPlainMail(c.email, subject, text) : await sendWhatsApp(c.phone, text) } catch { sent = false } }
-  return prisma.message.create({ data: { channel, direction: 'OUT', fromName: 'Freshchoi', customerId, orderId, subject: channel === 'EMAIL' ? subject : '', body: text, status: 'VERWERKT', parseNote: sent ? 'verzonden' : 'alleen vastgelegd (kanaal niet gekoppeld)' } })
+  const wantMail = c?.channel === 'EMAIL'
+  let channel: 'WHATSAPP' | 'EMAIL' = wantMail ? 'EMAIL' : 'WHATSAPP', ok = false, note = ''
+  if (!c) note = 'niet verzonden – geen klant gekoppeld'
+  else {
+    const mailOk = async () => { try { return await sendPlainMail(c.email, subject, text) } catch { return false } }
+    if (wantMail) { ok = await mailOk(); note = ok ? 'verzonden per e-mail' : 'niet verzonden – e-mail niet ingesteld of geen geldig adres' }
+    else {
+      const w = await sendWhatsAppDetailed(c.phone, text)
+      if (w.ok) { ok = true; note = 'verzonden via WhatsApp' }
+      else if (await mailOk()) { ok = true; channel = 'EMAIL'; note = `verzonden per e-mail (${w.reason})` }
+      else note = `niet verzonden – ${w.reason}`
+    }
+  }
+  const m = await prisma.message.create({ data: { channel, direction: 'OUT', fromName: 'Freshchoi', customerId, orderId, subject: channel === 'EMAIL' ? subject : '', body: text, status: 'VERWERKT', parseNote: note, sendStatus: ok ? 'VERZONDEN' : 'NIET_VERZONDEN', sendNote: note } })
+  if (orderId) await logEvent(orderId, `Bericht aan klant (${subject}): ${note}`, ok ? 'INFO' : 'FOUT')
+  return m
 }
 
 /** Strikte validatie van AI-uitvoer; null bij fout/timeout (dan blijft de regelparser). */

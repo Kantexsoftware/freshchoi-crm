@@ -63,7 +63,7 @@
           <NuxtLink :to="`/orders/${m.order.id}`" class="btn btn-ghost">Regel aanpassen</NuxtLink>
           <button class="btn btn-ghost" :disabled="busy" @click="ask(m.order.id)">Vraag na bij klant</button>
         </footer>
-        <p v-if="replies[m.order?.id]" class="text-sm bg-brand-50 rounded-xl p-3 whitespace-pre-line"><b>Verstuurd (gesimuleerd):</b><br>{{ replies[m.order.id] }}</p>
+        <p v-if="replies[m.order?.id]" class="text-sm bg-brand-50 rounded-xl p-3 whitespace-pre-line"><b>Bericht aan klant</b> <span class="text-xs" :class="/^niet/.test(sendNote[m.order.id] || '') ? 'text-bad' : 'text-leaf-700'">({{ sendNote[m.order.id] }})</span><br>{{ replies[m.order.id] }}</p>
       </article>
     </div>
   </div>
@@ -83,5 +83,6 @@ const simulate = () => run(async () => { const r = await api('/api/inbox/simulat
 const paste = () => run(async () => { await api('/api/inbox', form); form.text = ''; showForm.value = false }, 'Bericht herkend als conceptorder')
 const confirm = (id: number) => run(() => api(`/api/orders/${id}/confirm`), 'Order bevestigd')
 const assign = (id: number) => run(() => api(`/api/orders/${id}/lines`, { op: 'customer', customerId: pick[id] }), 'Klant gekoppeld')
-const ask = (id: number) => run(async () => { const r = await api(`/api/orders/${id}/ask`); replies[id] = r.body }, 'Vraag verstuurd (gesimuleerd)')
+const sendNote = reactive<Record<number, string>>({})
+const ask = (id: number) => run(async () => { const r = await api(`/api/orders/${id}/ask`); replies[id] = r.body; sendNote[id] = r.sendNote; if (r.sendStatus !== 'VERZONDEN') throw new Error(`Bericht opgeslagen in de thread, maar ${r.sendNote}`) }, 'Vraag verstuurd')
 </script>

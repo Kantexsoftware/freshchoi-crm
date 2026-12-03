@@ -26,6 +26,7 @@
             <span v-if="l.state === 'TEKORT'" class="badge !bg-red-50 !text-bad border border-red-200">Tekort {{ l.qty - l.picked }}</span>
             <span v-if="l.uncertain" class="badge !bg-brand-50 !text-brand-dark">Controleer aantal</span>
             <div v-if="editable" class="flex gap-2 ml-auto items-center">
+              <select class="input !w-40 !min-h-11" :aria-label="'Product wijzigen ' + l.product.name" :value="l.productId" @change="(ev: Event) => act({ op: 'product', lineId: l.id, productId: +(ev.target as HTMLSelectElement).value })"><option v-for="p in products" :key="p.id" :value="p.id">{{ p.name }}</option></select>
               <input v-model.number="edit[l.id]" type="number" min="1" inputmode="numeric" class="input !w-20 !min-h-11" :placeholder="String(l.qty)" :aria-label="'Nieuw aantal ' + l.product.name">
               <button class="btn btn-ghost btn-sm" @click="act({ op: 'update', lineId: l.id, qty: edit[l.id] || l.qty })">Opslaan</button>
               <button class="btn btn-danger btn-sm" :aria-label="'Verwijder ' + l.product.name" @click="act({ op: 'delete', lineId: l.id })"><AppIcon name="x" :size="18" /></button>
@@ -39,6 +40,7 @@
         <div class="w-24"><label class="label" for="aq">Aantal</label><input id="aq" v-model.number="add.qty" type="number" min="1" class="input"></div>
         <button class="btn btn-secondary">Toevoegen</button>
       </form>
+      <p v-if="!editable && !['GEANNULEERD'].includes(o.status)" class="text-sm text-mute mt-2">Regels zijn vergrendeld zodra het picken is gestart.</p>
       <p class="text-right mt-3 text-mute text-sm">Waarde {{ o.status === 'GECONTROLEERD' || o.status === 'BON_AANGEMAAKT' ? 'gepickt' : 'besteld' }} excl. btw: <b class="text-ink num">{{ eur(o.total) }}</b></p>
     </section>
     <section class="card p-4" v-if="o.invoice || o.status === 'GECONTROLEERD'">
@@ -47,11 +49,11 @@
       <button v-else class="btn btn-primary mt-2" :disabled="busy" @click="bon">Maak bon in WeFact</button>
     </section>
     <section class="card p-4" aria-labelledby="tl">
-      <h2 id="tl" class="font-heading font-semibold text-lg mb-2">Tijdlijn</h2>
+      <h2 id="tl" class="font-heading font-semibold text-lg mb-2">Logboek <span class="text-sm text-mute font-normal">(alle gebeurtenissen)</span></h2>
       <ol class="relative border-l-2 border-leaf-300 ml-2 space-y-3">
         <li v-for="e in o.events" :key="e.id" class="pl-4 relative">
           <span class="absolute -left-[7px] top-1.5 w-3 h-3 rounded-full" :class="e.kind === 'FOUT' ? 'bg-bad' : 'bg-leaf-500'" />
-          <div class="text-sm" :class="e.kind === 'FOUT' ? 'text-bad font-medium' : ''">{{ e.text }}</div><div class="text-xs text-mute">{{ fmtTime(e.at) }}</div>
+          <div class="text-sm" :class="e.kind === 'FOUT' ? 'text-bad font-medium' : ''">{{ e.text }}</div><div class="text-xs text-mute">{{ fmtTime(e.at) }}<span v-if="e.actor"> · {{ e.actor }}</span><span v-else> · systeem</span></div>
         </li>
       </ol>
     </section>

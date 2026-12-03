@@ -12,6 +12,25 @@ export default defineEventHandler(async (e) => {
     let hook: any = null; if (f) { try { hook = await evo(`/webhook/find/${inst}`) } catch {} }
     return { configured: true, instance: c.instance, exists: !!f, state: state || f?.connectionStatus || '', webhook: hook ? { url: hook.url, enabled: hook.enabled, events: hook.events } : null, webhookUrl: `${siteUrl}/api/webhooks/evolution` }
   }
+  if (action === 'auto') {
+    // Zonder invoer: instance aanmaken indien nodig, webhook zetten, QR ophalen of gekoppeld nummer tonen.
+    let f = await find(), created = false
+    if (!f) { await evo('/instance/create', 'POST', { instanceName: c.instance, integration: 'WHATSAPP-BAILEYS', qrcode: true }); created = true; f = await find() }
+    const hookUrl = `${siteUrl}/api/webhooks/evolution`
+    let hook: any = null; try { hook = await evo(`/webhook/find/${inst}`) } catch {}
+    if (siteUrl && (!hook || hook.url !== hookUrl || hook.enabled === false)) {
+      let secret = c.secret; if (!secret) { secret = randomBytes(24).toString('hex'); await setSetting('evolution.webhookSecret', secret) }
+      const body = { webhook: { enabled: true, url: hookUrl, byEvents: false, base64: true, headers: { 'x-webhook-secret': secret }, events: ['MESSAGES_UPSERT'] } }
+      try { await evo(`/webhook/set/${inst}`, 'POST', body) } catch { await evo(`/webhook/set/${inst}`, 'POST', { enabled: true, url: hookUrl, webhookByEvents: false, webhookBase64: true, headers: { 'x-webhook-secret': secret }, events: ['MESSAGES_UPSERT'] }) }
+    }
+    let state = ''; try { state = (await evo<any>(`/instance/connectionState/${inst}`))?.instance?.state ?? '' } catch {}
+    if (state === 'open') {
+      const owner = String(f?.ownerJid || f?.owner || '').split('@')[0]
+      return { configured: true, state, created, number: owner ? `+${owner}` : '', profileName: f?.profileName || '' }
+    }
+    let qr: any = {}; try { qr = await evo(`/instance/connect/${inst}`) } catch (er: any) { return { configured: true, state, created, error: er.statusMessage } }
+    return { configured: true, state: state || 'close', created, base64: qr.base64 || null, pairingCode: qr.pairingCode || null }
+  }
   if (!c.instance) throw createError({ statusCode: 400, statusMessage: 'Vul eerst een instance-naam in en sla op' })
   if (action === 'create') {
     if (await find()) return { ok: true, existed: true }

@@ -1,0 +1,10 @@
+:root{
+  --fc-orange-50:#FEF1E6; --fc-orange-500:#F57B20; --fc-orange-600:#D9640F;
+  --fc-green-50:#EEF5EA; --fc-green-300:#9FC78D; --fc-green-500:#70A068;
+  --fc-green-700:#4D814E; --fc-green-900:#386B3A;
+  --fc-text:#1F2A1F; --fc-muted:#6B7280; --fc-bg:#F6F7F4; --fc-card:#FFFFFF;
+  --fc-status-new:#F57B20; --fc-status-picking:#F5B020; --fc-status-ready:#70A068; --fc-status-issue:#DC2626;
+  --fc-primary:var(--fc-orange-500); --fc-secondary:var(--fc-green-900);
+  --fc-radius:14px; --fc-shadow:0 2px 8px rgba(31,42,31,.08);
+  --fc-font-heading:'Poppins',system-ui,sans-serif; --fc-font-body:'Inter',system-ui,sans-serif;
+}

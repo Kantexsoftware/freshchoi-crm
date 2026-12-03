@@ -26,11 +26,15 @@ h1, h2, h3, .font-heading { font-family: var(--fc-font-heading); letter-spacing:
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 @layer components {
+  /* 4 kaarten per rij ≥1280px, 2 bij 768–1279px, 1 daaronder */
+  .grid4 { display: grid; gap: .75rem; grid-template-columns: 1fr; }
+  @media (min-width: 768px) { .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1280px) { .grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .card { background: #fff; border: 1px solid var(--color-line); border-radius: var(--fc-radius); box-shadow: var(--fc-shadow); }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; padding: 0 1.1rem; border-radius: 12px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: background .15s, transform .1s; border: 1px solid transparent; text-align: center; touch-action: manipulation; }
   .btn:active { transform: scale(.98); }
   .btn:disabled { opacity: .5; cursor: not-allowed; }
-  .btn-primary { background: var(--fc-orange-500); color: #fff; font-weight: 700; } .btn-primary:hover:not(:disabled), .btn-primary:active:not(:disabled), .btn-primary:focus-visible { background: var(--fc-green-900); color: #fff; }
+  .btn-primary { background: #E56A10; color: #fff; font-weight: 700; } .btn-primary:hover:not(:disabled), .btn-primary:active:not(:disabled), .btn-primary:focus-visible { background: var(--fc-green-900); color: #fff; }
   .btn-primary:disabled { background: #B8541A; color: #fff; opacity: .6; }
   .btn:focus-visible { outline: 3px solid var(--fc-green-900); outline-offset: 2px; }
   .btn-secondary { background: var(--fc-green-900); color: #fff; } .btn-secondary:hover:not(:disabled) { background: var(--fc-green-700); }

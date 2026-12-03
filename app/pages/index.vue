@@ -7,7 +7,7 @@
     <DayChips />
     <Skel v-if="!data" :rows="3" />
     <template v-else>
-      <div class="grid grid-cols-2 gap-3 md:[grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]">
+      <div class="grid4">
         <Kpi label="Orders" :value="data.kpi.orders" :sub="`${data.kpi.colli} colli`" />
         <Kpi label="Nog bevestigen" :value="data.kpi.nogBevestigen" :tone="data.kpi.nogBevestigen ? 'text-brand-dark' : 'text-mute'" />
         <Kpi label="Wordt gepickt" :value="data.kpi.wordtGepickt" :tone="data.kpi.wordtGepickt ? 'text-[#9A6A00]' : 'text-mute'" />
@@ -34,7 +34,7 @@
           </ul>
         </section>
       </div>
-      <section aria-label="Snelkoppelingen" class="grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-3">
+      <section aria-label="Snelkoppelingen" class="grid4">
         <NuxtLink v-for="q in quick" :key="q.to" :to="q.to" class="card p-4 flex items-center gap-3 min-h-16 font-medium hover:border-brand">
           <span class="grid place-items-center w-10 h-10 rounded-xl bg-leaf-50 text-leaf shrink-0"><AppIcon :name="q.icon" :size="20" /></span>
           <span>{{ q.label }}</span>

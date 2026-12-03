@@ -15,9 +15,7 @@
     <Skel v-if="!list" />
     <div v-else>
       <label class="sr-only" for="q">Zoek klant</label><input id="q" v-model="q" class="input mb-3" type="search" placeholder="Zoek op naam of plaats…">
-      <div class="card hidden md:block overflow-hidden"><table class="tbl"><thead><tr><th>Klant</th><th>Plaats</th><th>Kanaal</th><th>Telefoon</th><th class="text-right">Orders</th><th>Laatste leverdag</th></tr></thead>
-        <tbody><tr v-for="c in filtered" :key="c.id"><td><NuxtLink :to="`/klanten/${c.id}`" class="font-semibold text-leaf-700 hover:underline">{{ c.name }}</NuxtLink></td><td>{{ c.city }}</td><td>{{ CHANNEL_LABEL[c.channel] }}</td><td class="num">{{ c.phone }}</td><td class="text-right num">{{ c._count.orders }}</td><td>{{ c.lastOrder ? dagLabel(c.lastOrder) : '—' }}</td></tr></tbody></table></div>
-      <ul class="md:hidden space-y-3"><li v-for="c in filtered" :key="c.id"><NuxtLink :to="`/klanten/${c.id}`" class="card p-4 block"><div class="font-semibold">{{ c.name }}</div><div class="text-sm text-mute">{{ c.city }} · {{ CHANNEL_LABEL[c.channel] }} · {{ c._count.orders }} orders</div><div class="text-sm num text-mute">{{ c.phone }}</div></NuxtLink></li></ul>
+      <ul class="grid4"><li v-for="c in filtered" :key="c.id"><NuxtLink :to="`/klanten/${c.id}`" class="card p-4 block"><div class="font-semibold">{{ c.name }}</div><div class="text-sm text-mute">{{ c.city }} · {{ CHANNEL_LABEL[c.channel] }} · {{ c._count.orders }} {{ c._count.orders === 1 ? "order" : "orders" }}</div><div class="text-sm num text-mute">{{ c.phone }}</div></NuxtLink></li></ul>
     </div>
   </div>
 </template>

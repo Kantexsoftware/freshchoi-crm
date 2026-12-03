@@ -4,7 +4,7 @@
       <div><label class="label" for="w">Periode</label><select id="w" v-model="weeks" class="input"><option :value="4">4 weken</option><option :value="8">8 weken</option><option :value="26">26 weken</option></select></div></div>
     <Skel v-if="!data" />
     <template v-else>
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3"><Kpi label="Omzet" :value="eur(data.total)" /><Kpi label="Pickfout" :value="data.errorPct + '%'" /><Kpi label="Tekortregels" :value="`${data.shortLines}/${data.pickLines}`" /><Kpi label="Periode" :value="data.weeks + ' wkn'" /></div>
+      <div class="grid4"><Kpi label="Omzet" :value="eur(data.total)" /><Kpi label="Pickfout" :value="data.errorPct + '%'" /><Kpi label="Tekortregels" :value="`${data.shortLines}/${data.pickLines}`" /><Kpi label="Periode" :value="data.weeks + ' wkn'" /></div>
       <div class="grid gap-4 lg:grid-cols-2">
         <section v-for="[t, rows] in blocks" :key="t" class="card p-4"><h2 class="font-heading font-semibold text-lg mb-3">{{ t }}</h2>
           <p v-if="!rows.length" class="text-mute">Nog geen gegevens.</p>

@@ -6,6 +6,7 @@
       <div class="flex gap-2 mt-2"><button type="button" class="btn btn-primary btn-sm" @click="view(it)">Bekijk</button><button type="button" class="btn btn-ghost btn-sm" @click="later(it)">Later</button></div>
     </div>
     <div v-if="shown.length || prompt" class="flex gap-2 justify-end flex-wrap">
+      <button v-if="extra" type="button" class="btn btn-ghost btn-sm bg-white shadow" @click="laterAll">+{{ extra }} meer · Alles later</button>
       <button type="button" class="btn btn-ghost btn-sm bg-white shadow" :aria-pressed="sound" @click="toggleSound">{{ sound ? '🔔 Geluid aan' : '🔕 Geluid uit' }}</button>
       <button v-if="prompt" type="button" class="btn btn-ghost btn-sm bg-white shadow" @click="enable">Meldingen aanzetten</button>
     </div>
@@ -13,7 +14,8 @@
 </template>
 <script setup lang="ts">
 const queue = ref<any[]>([]), seenLocal = new Set<number>(), sound = ref(false), prompt = ref(false), me = useMe()
-const shown = computed(() => queue.value.slice(0, 3))
+const shown = computed(() => queue.value.slice(0, 1)), extra = computed(() => Math.max(0, queue.value.length - 1))
+const laterAll = () => { const m = Math.max(...queue.value.map(x => x.id)); queue.value = []; $fetch("/api/notify/seen", { method: "POST", body: { id: m } }).catch(() => {}) }
 const icon = (c: string) => c === 'EMAIL' ? '✉️' : c === 'PORTAAL' ? '🌐' : '🟢'
 let es: EventSource | null = null, timer: any = null, audio: AudioContext | null = null
 function beep() { if (!sound.value) return; try { audio ||= new AudioContext(); if (audio.state === 'suspended') audio.resume(); const o = audio.createOscillator(), g = audio.createGain(); o.type = 'sine'; o.frequency.value = 660; g.gain.value = 0.04; o.connect(g); g.connect(audio.destination); o.start(); o.frequency.setValueAtTime(880, audio.currentTime + 0.12); o.stop(audio.currentTime + 0.3) } catch {} }

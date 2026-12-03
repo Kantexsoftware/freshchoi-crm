@@ -9,7 +9,7 @@
           <div class="flex items-end"><button type="button" class="btn btn-secondary w-full" :disabled="busy" @click="repeat">Bestel zoals vorige keer</button></div>
         </div>
         <p v-if="!cat" class="text-mute">Assortiment laden…</p>
-        <ul class="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
+        <ul class="grid4">
           <li v-for="p in cat?.products" :key="p.id" class="card p-3 flex gap-3 items-center">
             <img v-if="p.image" :src="p.image" :alt="p.name" class="w-16 h-16 rounded-xl object-cover bg-gray-100" loading="lazy"><div v-else class="w-16 h-16 rounded-xl bg-leaf-50 grid place-items-center text-2xl" aria-hidden="true">🥬</div>
             <div class="min-w-0 flex-1"><p class="font-semibold leading-tight">{{ p.name }}</p><p class="text-xs text-mute">{{ p.origin === 'EIGEN' ? 'Eigen productie' : 'Import ' + p.country }} · {{ p.unit }}</p><p class="text-sm num">€ {{ p.price.toFixed(2).replace('.', ',') }}<span v-if="p.own" class="text-leaf-700"> · uw prijs</span></p></div>

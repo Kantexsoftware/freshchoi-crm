@@ -5,7 +5,7 @@
     <DayChips />
     <Skel v-if="!data" />
     <template v-else>
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3"><Kpi label="Orders" :value="data.totals.orders" /><Kpi label="Colli" :value="data.totals.colli" /><Kpi label="Pallets" :value="data.totals.pallets" /><Kpi label="Afgeleverd" :value="`${data.totals.delivered}/${data.totals.orders}`" /></div>
+      <div class="grid4"><Kpi label="Orders" :value="data.totals.orders" /><Kpi label="Colli" :value="data.totals.colli" /><Kpi label="Pallets" :value="data.totals.pallets" /><Kpi label="Afgeleverd" :value="`${data.totals.delivered}/${data.totals.orders}`" /></div>
       <p v-if="!data.rows.length" class="card p-6 text-mute">Geen bevestigde orders voor deze leverdag.</p>
       <ul class="grid gap-3 lg:grid-cols-2">
         <li v-for="r in data.rows" :key="r.id" class="card p-4 space-y-3">

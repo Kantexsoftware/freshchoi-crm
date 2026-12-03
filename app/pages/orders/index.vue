@@ -24,22 +24,14 @@
     </div>
     <Skel v-if="!data" />
     <template v-else>
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="grid4">
         <Kpi label="Orders" :value="data.orders.length" />
         <Kpi label="Nog bevestigen" :value="cnt('NOG_BEVESTIGEN')" :tone="cnt('NOG_BEVESTIGEN') ? 'text-brand-dark' : 'text-mute'" />
         <Kpi label="Wordt gepickt" :value="cnt('WORDT_GEPICKT')" :tone="cnt('WORDT_GEPICKT') ? 'text-[#9A6A00]' : 'text-mute'" />
         <Kpi label="Gereed" :value="cnt('GECONTROLEERD') + cnt('BON_AANGEMAAKT')" tone="text-leaf-700" />
       </div>
       <p v-if="!data.orders.length" class="card p-6 text-mute">Geen orders voor deze leverdag. Maak een nieuwe order of importeer een bestand.</p>
-      <div v-else class="card hidden md:block overflow-hidden">
-        <table class="tbl"><thead><tr><th>Order</th><th>Klant</th><th>Kanaal</th><th class="text-right">Regels</th><th class="text-right">Colli</th><th>Status</th><th>Bon WeFact</th></tr></thead>
-          <tbody><tr v-for="o in data.orders" :key="o.id">
-            <td><NuxtLink :to="`/orders/${o.id}`" class="font-semibold text-leaf-700 underline-offset-2 hover:underline">VO-{{ o.number }}</NuxtLink></td>
-            <td>{{ o.customer }} <span v-if="o.unclear" class="badge !bg-red-50 !text-bad">onduidelijk</span><span v-else-if="o.check" class="badge !bg-brand-50 !text-brand-dark">controleer</span></td>
-            <td>{{ CHANNEL_LABEL[o.channel] }}</td><td class="text-right num">{{ o.lines }}</td><td class="text-right num">{{ o.colli }}</td>
-            <td><StatusBadge :status="o.status" :progress="o.progress" /></td><td class="text-sm">{{ o.invoice ? o.invoice.wefactId : '—' }}</td></tr></tbody></table>
-      </div>
-      <ul v-if="data.orders.length" class="md:hidden space-y-3">
+      <ul v-if="data.orders.length" class="grid4">
         <li v-for="o in data.orders" :key="o.id"><NuxtLink :to="`/orders/${o.id}`" class="card p-4 block">
           <div class="flex items-center justify-between gap-2"><span class="font-heading font-semibold">VO-{{ o.number }}</span><StatusBadge :status="o.status" :progress="o.progress" /></div>
           <div class="font-medium mt-1">{{ o.customer }}</div>

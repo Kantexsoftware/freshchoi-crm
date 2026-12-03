@@ -1,6 +1,6 @@
 <template>
-  <div class="no-print">
-    <button class="btn !bg-white/15 !text-white border border-white/30 !min-h-11 !min-w-11" aria-label="Zoeken (Ctrl/⌘ K)" @click="open = true"><AppIcon name="search" :size="20" /><span class="hidden lg:inline text-sm">Zoeken <kbd class="text-xs opacity-70">⌘K</kbd></span></button>
+  <div class="no-print md:absolute md:left-1/2 md:-translate-x-1/2 md:w-[30vw] xl:w-[560px] md:top-1.5">
+    <button class="btn !bg-white/15 !text-white border border-white/30 !min-h-11 !min-w-11 md:w-full md:!justify-start" aria-label="Zoeken (Ctrl/⌘ K)" @click="open = true"><AppIcon name="search" :size="20" /><span class="hidden md:inline text-sm text-white/80 font-normal">Zoek klant, product of order…</span><kbd class="hidden md:inline ml-auto text-xs opacity-70">⌘K</kbd></button>
     <Teleport to="body"><div v-if="open" class="fixed inset-0 z-50 bg-black/50 p-3 sm:pt-20" role="dialog" aria-modal="true" aria-label="Zoeken" @click.self="open = false">
       <div class="bg-white rounded-2xl max-w-xl mx-auto p-3 shadow-xl max-h-[85dvh] overflow-y-auto">
         <input ref="inp" v-model="q" class="input" type="search" placeholder="Zoek klant, product, order (VO-1042), bericht…" aria-label="Zoeken" @keydown.esc="open = false">

@@ -4,7 +4,7 @@ const key = () => createHash('sha256').update(String(useRuntimeConfig().secretKe
 export function encrypt(s: string) { const iv = randomBytes(12), c = createCipheriv('aes-256-gcm', key(), iv); const enc = Buffer.concat([c.update(s, 'utf8'), c.final()]); return `enc:${iv.toString('hex')}:${c.getAuthTag().toString('hex')}:${enc.toString('hex')}` }
 export function decrypt(s: string) { if (!s.startsWith('enc:')) return s; const [, iv, tag, d] = s.split(':'); const x = createDecipheriv('aes-256-gcm', key(), Buffer.from(iv, 'hex')); x.setAuthTag(Buffer.from(tag, 'hex')); return Buffer.concat([x.update(Buffer.from(d, 'hex')), x.final()]).toString('utf8') }
 
-export const SECRET_KEYS = ['wefact.apiKey', 'evolution.apiKey', 'evolution.webhookSecret', 'ai.apiKey']
+export const SECRET_KEYS = ['wefact.apiKey', 'evolution.apiKey', 'evolution.webhookSecret', 'ai.apiKey', 'push.vapidPriv']
 export const DEFAULTS: Record<string, string> = {
   'company.name': 'Freshchoi B.V.', 'company.address': 'Voorbeeldstraat 1, 3000 AA Rotterdam', 'company.kvk': '00000000', 'company.btw': 'NL000000000B01', 'company.email': 'info@freshchoi.example', 'company.phone': '', 'company.logo': '',
   'delivery.days': 'ma,di,wo,do,vr,za', 'delivery.cutoff': '16:00', 'vat.rates': '9,21', 'vat.default': '9',

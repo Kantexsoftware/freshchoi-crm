@@ -18,6 +18,6 @@ export default defineEventHandler(async (e) => {
     dag,
     kpi: { orders: orders.length, nogBevestigen: by.NOG_BEVESTIGEN || 0, wordtGepickt: by.WORDT_GEPICKT || 0, gereed: (by.GECONTROLEERD || 0) + (by.BON_AANGEMAAKT || 0), bonTeMaken: ready.length, colli: orders.reduce((s, o) => s + o.lines.reduce((a, l) => a + l.qty, 0), 0) },
     byStatus: by, attention: att,
-    inbox: await prisma.message.count({ where: { direction: 'IN', status: 'NIEUW' } })
+    inbox: await prisma.message.count({ where: { direction: 'IN', status: 'NIEUW', readAt: null } })
   }
 })

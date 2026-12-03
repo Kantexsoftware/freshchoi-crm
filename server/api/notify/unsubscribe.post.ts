@@ -1,0 +1,1 @@
+export default defineEventHandler(async (e) => { const u = await requireUser(e), b = await readBody(e); await prisma.pushSub.deleteMany({ where: { userId: u.id, endpoint: String(b?.endpoint || '') } }); return { ok: true } })

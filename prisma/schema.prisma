@@ -309,3 +309,12 @@ model CalPush {
   sig String
   @@unique([linkId, uid])
 }
+
+model PushSub {
+  id Int @id @default(autoincrement())
+  userId Int
+  endpoint String @unique
+  p256dh String
+  auth String
+  createdAt DateTime @default(now())
+}

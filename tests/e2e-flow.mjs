@@ -87,6 +87,11 @@ r = await j(`/api/orders/${nO.id}/lines`, { op: 'date', deliveryDate: '2026-12-1
 r = await j(`/api/orders/${oid}/duplicate`, { deliveryDate: '2026-12-11' }); ok(r.id || r.ok, 'order dupliceren (zelfde als vorige week)')
 r = await j(`/api/orders/${nO.id}/cancel`, {}); ok(r.ok, 'order geannuleerd')
 
+console.log('--- Leveringen / rapportage / zoeken')
+const dl = await j('/api/deliveries?dag=' + day); const drow = dl.rows.find(x => x.id === oid); ok(!!drow, 'leveringen toont order per klant')
+r = await j('/api/deliveries/' + oid, { pallets: 2, deliveryStatus: 'AFGELEVERD' }, 'PUT'); ok(r.ok, 'pallets + afleverstatus opgeslagen'); ok((await prisma.order.findUnique({ where: { id: oid } })).deliveryStatus === 'AFGELEVERD', 'afleverstatus AFGELEVERD in DB')
+const rep = await j('/api/reports?weeks=8'); ok(rep.total > 0 && Array.isArray(rep.perCustomer) && 'errorPct' in rep, `rapportage omzet €${rep.total}, pickfout ${rep.errorPct}%`)
+const sr = await j('/api/search?q=choi'); ok(sr.products.some(p => p.name === 'Choi sum'), 'zoeken: product via synoniem/naam'); const sr2 = await j('/api/search?q=VO-' + o.number); ok(sr2.orders.length > 0, 'zoeken: ordernummer')
 console.log('--- AI (Hermes) – alleen als geconfigureerd')
 const st = await j('/api/ai/status')
 if (st.configured) {

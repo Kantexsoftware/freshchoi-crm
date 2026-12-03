@@ -18,6 +18,7 @@
       <p v-if="err" class="text-bad text-sm" role="alert">{{ err }}</p>
       <button class="btn btn-secondary" :disabled="busy">Herken bestelling</button>
     </form>
+    <div v-if="lightbox" class="fixed inset-0 z-50 bg-black/80 grid place-items-center p-4" role="dialog" aria-modal="true" aria-label="Bijlage" @click="lightbox = ''" @keydown.esc="lightbox = ''"><img :src="`/api/files/${lightbox}`" alt="Bijlage groot" class="max-h-full max-w-full rounded-xl"><button class="btn btn-secondary absolute top-4 right-4" @click="lightbox = ''">Sluiten</button></div>
     <Skel v-if="!data" />
     <p v-else-if="!data.messages.length" class="card p-6 text-mute">Geen berichten.</p>
     <div class="grid gap-4 grid-cols-1 xl:grid-cols-2">
@@ -44,6 +45,7 @@
             <select v-model="pick[m.order.id]" class="input" :aria-label="'Klant kiezen voor VO-' + m.order.number"><option :value="undefined">Kies klant…</option><option v-for="c in customers" :key="c.id" :value="c.id">{{ c.name }}</option></select>
             <button class="btn btn-ghost btn-sm" @click="assign(m.order.id)">Koppel</button>
           </div>
+          <button v-if="m.attachment" type="button" class="block" @click="lightbox = m.attachment"><img :src="`/api/files/${m.attachment}`" alt="Bijlage bij bericht" class="max-h-40 rounded-xl border border-line" loading="lazy"></button>
           <p v-if="!m.order.lines.length" class="text-bad text-sm font-medium">Geen producten herkend – vraag na bij de klant of voeg regels toe.</p>
           <ul class="divide-y divide-line">
             <li v-for="l in m.order.lines" :key="l.id" class="py-2 flex items-center gap-3">
@@ -67,6 +69,7 @@
   </div>
 </template>
 <script setup lang="ts">
+const lightbox = ref('')
 const { data, refresh } = await useFetch<any>('/api/inbox', { key: 'inbox' })
 const { data: customers } = await useFetch<any[]>('/api/customers', { key: 'custs' })
 usePolling(() => { if (!document.querySelector('details[open]') && !showForm.value) refresh() })

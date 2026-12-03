@@ -7,6 +7,8 @@ export function useNav() {
     { to: '/inbox', label: 'Inbox', icon: 'inbox', roles: ['KANTOOR', 'BEHEER'] },
     { to: '/orders', label: 'Orders', icon: 'orders', roles: ['KANTOOR', 'BEHEER', 'MAGAZIJN'] },
     { to: '/pick', label: 'Picken', icon: 'pick', roles: ['MAGAZIJN', 'BEHEER', 'KANTOOR'] },
+    { to: '/leveringen', label: 'Leveringen', icon: 'truck', roles: ['KANTOOR', 'BEHEER', 'MAGAZIJN'] },
+    { to: '/rapportage', label: 'Rapportage', icon: 'chart', roles: ['KANTOOR', 'BEHEER'] },
     { to: '/facturatie', label: 'Facturatie', icon: 'bon', roles: ['KANTOOR', 'BEHEER'] },
     { to: '/klanten', label: 'Klanten', icon: 'users', roles: ['KANTOOR', 'BEHEER'] },
     { to: '/service', label: 'Klantenservice', icon: 'chat', roles: ['KANTOOR', 'BEHEER'] },
@@ -16,7 +18,7 @@ export function useNav() {
   ]
   const items = computed(() => all.filter(i => role.value && i.roles.includes(role.value)))
   const bottom = computed(() => role.value === 'MAGAZIJN'
-    ? [all[3], all[2], all[8]]
+    ? [all[3], all[2], all[4], all[10]]
     : [all[0], all[1], all[2], all[3], { to: '/meer', label: 'Meer', icon: 'more', roles: [] }])
   return { items, bottom }
 }

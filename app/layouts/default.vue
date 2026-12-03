@@ -4,7 +4,7 @@
       <div class="flex items-center gap-3 px-4 sm:px-6 lg:px-8 min-h-14 max-w-[1500px] mx-auto">
         <NuxtLink to="/" aria-label="Freshchoi OS start" class="flex items-baseline gap-2 min-h-11 items-center"><Logo :size="26" /><span class="hidden sm:inline text-xs uppercase tracking-widest text-white/70">OS</span></NuxtLink>
         <span class="hidden md:inline badge !bg-white/15 !text-white">Demo · fictieve data</span>
-        <div class="flex-1" />
+        <div class="flex-1" /><GlobalSearch />
         <span class="hidden sm:block text-sm text-white/90 text-right leading-tight"><b class="block">{{ me?.name }}</b><span class="text-white/70 text-xs">{{ ROLE_LABEL[me?.role || 'KANTOOR'] }}</span></span>
         <button class="btn !bg-white/15 !text-white border border-white/30 !min-h-11" @click="logout()">Uitloggen</button>
       </div>

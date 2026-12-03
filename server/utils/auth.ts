@@ -66,8 +66,9 @@ export function apiAllowed(role: Role, method: string, path: string) {
   if (path.startsWith('/api/pick')) return true
   if (path.startsWith('/api/stock')) return true
   if (path.startsWith('/api/deliveries')) return true
+  if (/^\/api\/pdf\/(picklijst|pakbon|uitdraai)$/.test(path)) return true
   if (write) return false
-  return /^\/api\/(dashboard|days|orders|products|search|auth)/.test(path)
+  return /^\/api\/(dashboard|days|orders|products|search|auth|picklist|files)(\/|$)/.test(path)
 }
 const MAG_PAGES = /^\/(pick|orders|voorraad|leveringen|zoeken|login)(\/|$)/
 export function pageAllowed(role: Role, path: string) {

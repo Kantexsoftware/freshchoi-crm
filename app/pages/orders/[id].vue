@@ -6,6 +6,7 @@
         <p class="text-mute">{{ o.customer?.name || 'Onbekende klant' }} · {{ CHANNEL_LABEL[o.channel] }} · leverdag {{ dagLang(o.deliveryDate) }}</p></div>
       <StatusBadge :status="o.status" :progress="o.progress" />
     </div>
+    <form v-if="editable" class="card p-3 flex flex-wrap items-end gap-2" @submit.prevent="act({ op: 'date', deliveryDate: newDate })"><div><label class="label" for="nd">Leverdag wijzigen</label><input id="nd" v-model="newDate" type="date" class="input" required></div><button class="btn btn-ghost">Opslaan</button></form>
     <div class="flex flex-wrap gap-2" v-if="o.status === 'NOG_BEVESTIGEN'">
       <button class="btn btn-primary" :disabled="busy" @click="confirm"><AppIcon name="check" :size="20" />Bevestig order</button>
       <button class="btn btn-ghost" :disabled="busy" @click="ask">Vraag na bij klant</button>
@@ -65,7 +66,7 @@ const { data: o, refresh } = await useFetch<any>(`/api/orders/${id}`, { key: `or
 const { data: customers } = await useFetch<any[]>('/api/customers', { key: 'custs' })
 const { data: products } = await useFetch<any[]>('/api/products', { key: 'prods' })
 const { show } = useToast()
-const busy = ref(false), cust = ref(''), edit = reactive<Record<number, number>>({}), add = reactive({ productId: '', qty: 1 })
+const newDate = ref(o.value?.deliveryDate || ''), busy = ref(false), cust = ref(''), edit = reactive<Record<number, number>>({}), add = reactive({ productId: '', qty: 1 })
 const editable = computed(() => o.value && ['NOG_BEVESTIGEN', 'BEVESTIGD'].includes(o.value.status))
 usePolling(refresh)
 async function go(fn: () => Promise<any>, msg?: string) { busy.value = true; try { await fn(); if (msg) show(msg); await refresh() } catch (e: any) { show(e.message, 'err') } finally { busy.value = false } }

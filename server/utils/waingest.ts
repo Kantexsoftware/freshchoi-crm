@@ -20,7 +20,7 @@ export async function processWaMessages(list: any[]) {
     const cust = (await prisma.customer.findMany({ where: { archived: false, phone: { not: '' } } })).find(c => samePhone(c.phone, phone))
     const r = await ingestMessage({ channel: 'WHATSAPP', text: text || '(afbeelding)', fromName: cust?.name || m.pushName || phone, fromAddr: cust?.phone || phone, ai: false })
     await prisma.message.update({ where: { id: r.message.id }, data: { extId, ...(attachment ? { attachment } : {}) } })
-    n++; aiRefineOrder(r.order.id, text || '').catch(() => {})
+    n++; const mid = r.message.id, cid = r.message.customerId; aiRefineOrder(r.order.id, text || '').catch(() => {}).then(() => handleIncoming(cid, mid)).catch(e => console.error('[chat-ai]', e?.message))
   }
   if (ign) await setSetting('wa.ignored', String((+(st['wa.ignored'] || 0)) + ign))
   return { ingested: n, ignored: ign }
@@ -32,4 +32,15 @@ export async function waCatchUp() {
   const r: any = await evo(`/chat/findMessages/${encodeURIComponent(c.instance)}`, 'POST', { where: { key: { fromMe: false }, messageTimestamp: { gte: since } }, limit: 200 })
   const recs = Array.isArray(r) ? r : (r?.messages?.records || r?.records || [])
   const res = await processWaMessages(recs.filter((m: any) => (m?.messageTimestamp || since) >= since)); return { ok: true, ...res }
+}
+
+/** MESSAGES_UPDATE: vinkjes (✓ verzonden, ✓✓ afgeleverd, blauw gelezen) */
+export async function processWaStatus(list: any[]) {
+  const rank: Record<string, number> = { SERVER_ACK: 1, DELIVERY_ACK: 2, READ: 3, PLAYED: 3 }, name = ['', 'SENT', 'DELIVERED', 'READ']; let n = 0
+  for (const u of list) {
+    const id = String(u?.keyId || u?.key?.id || u?.messageId || ''), r = rank[String(u?.status || '').toUpperCase()] || 0; if (!id || !r) continue
+    const m = await prisma.message.findFirst({ where: { waId: id, direction: 'OUT' } }); if (!m || rankState(m.deliveryState) >= r) continue
+    await prisma.message.update({ where: { id: m.id }, data: { deliveryState: name[r] } }); n++
+  }
+  return n
 }

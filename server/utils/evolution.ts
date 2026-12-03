@@ -14,12 +14,12 @@ export async function waConnected(): Promise<boolean> {
   try { const r: any = await evo(`/instance/connectionState/${encodeURIComponent(c.instance)}`); return (r?.instance?.state ?? r?.state) === 'open' } catch { return false }
 }
 /** Stuurt tekst via WhatsApp (Evolution sendText) als de instance gekoppeld is. */
-export async function sendWhatsAppDetailed(phone: string, text: string): Promise<{ ok: boolean; reason: string }> {
+export async function sendWhatsAppDetailed(phone: string, text: string): Promise<{ ok: boolean; reason: string; id?: string }> {
   const c = await evoCfg(); const n = waNumber(phone || '')
   if (process.env.NUXT_ALLOW_DEMO_SEND !== '1' && (await prisma.customer.findMany({ where: { isDemo: true }, select: { phone: true } })).some(d => waNumber(d.phone) === n)) return { ok: false, reason: 'demo-klant: niet verzonden' }
   if (!c.url || !c.key || !c.instance) return { ok: false, reason: 'WhatsApp niet gekoppeld' }
   if (n.length < 8 || (phone || '').includes('*')) return { ok: false, reason: 'geen geldig telefoonnummer' }
   if (!(await waConnected())) return { ok: false, reason: 'WhatsApp niet gekoppeld' }
-  try { await evo(`/message/sendText/${encodeURIComponent(c.instance)}`, 'POST', { number: n, text }); return { ok: true, reason: '' } } catch (e: any) { console.error('[evolution] sendText mislukt:', e.statusMessage); return { ok: false, reason: 'WhatsApp-verzending mislukt' } }
+  try { const r: any = await evo(`/message/sendText/${encodeURIComponent(c.instance)}`, 'POST', { number: n, text }); return { ok: true, reason: '', id: String(r?.key?.id || '') } } catch (e: any) { console.error('[evolution] sendText mislukt:', e.statusMessage); return { ok: false, reason: 'WhatsApp-verzending mislukt' } }
 }
 export const sendWhatsApp = async (phone: string, text: string) => (await sendWhatsAppDetailed(phone, text)).ok

@@ -9,6 +9,11 @@ datasource db {
 
 model Customer {
   isDemo Boolean @default(false)
+  aiMode String @default("")
+  needsHuman Boolean @default(false)
+  humanReason String @default("")
+  aiDraft String @default("")
+  chatSeenAt DateTime?
   id Int @id @default(autoincrement())
   name String
   contact String @default("")
@@ -91,6 +96,10 @@ model OrderEvent {
   actor String @default("")
 }
 model Message {
+  waId String @default("")
+  deliveryState String @default("")
+  byAi Boolean @default(false)
+  readAt DateTime?
   extId String @default("")
   id Int @id @default(autoincrement())
   channel String

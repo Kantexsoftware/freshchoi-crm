@@ -86,7 +86,8 @@ export async function summarize(o: Awaited<ReturnType<typeof getOrder>>) {
 }
 
 /** Legt bericht in de klantthread vast en verstuurt het: WhatsApp (Evolution sendText) als gekoppeld, anders e-mail; status wordt eerlijk opgeslagen. */
-export async function notifyCustomer(orderId: number | null, customerId: number | null, text: string, subject = 'Freshchoi') {
+export async function notifyCustomer(orderId: number | null, customerId: number | null, text: string, subject = 'Freshchoi', opts: { byAi?: boolean } = {}) {
+  let waId = ''
   const c = customerId ? await prisma.customer.findUnique({ where: { id: customerId } }) : null
   const wantMail = c?.channel === 'EMAIL'
   let channel: 'WHATSAPP' | 'EMAIL' = wantMail ? 'EMAIL' : 'WHATSAPP', ok = false, note = ''
@@ -96,12 +97,12 @@ export async function notifyCustomer(orderId: number | null, customerId: number 
     if (wantMail) { ok = await mailOk(); note = ok ? 'verzonden per e-mail' : 'niet verzonden – e-mail niet ingesteld of geen geldig adres' }
     else {
       const w = await sendWhatsAppDetailed(c.phone, text)
-      if (w.ok) { ok = true; note = 'verzonden via WhatsApp' }
+      if (w.ok) { ok = true; waId = w.id || ''; note = 'verzonden via WhatsApp' }
       else if (await mailOk()) { ok = true; channel = 'EMAIL'; note = `verzonden per e-mail (${w.reason})` }
       else note = `niet verzonden – ${w.reason}`
     }
   }
-  const m = await prisma.message.create({ data: { channel, direction: 'OUT', fromName: 'Freshchoi', customerId, orderId, subject: channel === 'EMAIL' ? subject : '', body: text, status: 'VERWERKT', parseNote: note, sendStatus: ok ? 'VERZONDEN' : 'NIET_VERZONDEN', sendNote: note } })
+  const m = await prisma.message.create({ data: { channel, direction: 'OUT', fromName: 'Freshchoi', customerId, orderId, subject: channel === 'EMAIL' ? subject : '', body: text, status: 'VERWERKT', parseNote: note, sendStatus: ok ? 'VERZONDEN' : 'NIET_VERZONDEN', sendNote: note, waId, byAi: !!opts.byAi, deliveryState: ok && waId ? 'SENT' : '' } })
   if (orderId) await logEvent(orderId, `Bericht aan klant (${subject}): ${note}`, ok ? 'INFO' : 'FOUT')
   return m
 }

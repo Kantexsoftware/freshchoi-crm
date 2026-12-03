@@ -20,8 +20,8 @@ export default defineEventHandler(async (e) => {
     let hook: any = null; try { hook = await evo(`/webhook/find/${inst}`) } catch {}
     if (siteUrl) { // altijd opnieuw zetten met het huidige geheim (voorkomt 401 door oud geheim)
       const secret = stableWebhookSecret()
-      const body = { webhook: { enabled: true, url: hookUrl, byEvents: false, base64: true, headers: { 'x-webhook-secret': secret }, events: ['MESSAGES_UPSERT'] } }
-      try { await evo(`/webhook/set/${inst}`, 'POST', body) } catch { await evo(`/webhook/set/${inst}`, 'POST', { enabled: true, url: hookUrl, webhookByEvents: false, webhookBase64: true, headers: { 'x-webhook-secret': secret }, events: ['MESSAGES_UPSERT'] }) }
+      const body = { webhook: { enabled: true, url: hookUrl, byEvents: false, base64: true, headers: { 'x-webhook-secret': secret }, events: ['MESSAGES_UPSERT', 'MESSAGES_UPDATE'] } }
+      try { await evo(`/webhook/set/${inst}`, 'POST', body) } catch { await evo(`/webhook/set/${inst}`, 'POST', { enabled: true, url: hookUrl, webhookByEvents: false, webhookBase64: true, headers: { 'x-webhook-secret': secret }, events: ['MESSAGES_UPSERT', 'MESSAGES_UPDATE'] }) }
     }
     let state = ''; try { state = (await evo<any>(`/instance/connectionState/${inst}`))?.instance?.state ?? '' } catch {}
     if (state === 'open') {
@@ -41,8 +41,8 @@ export default defineEventHandler(async (e) => {
   if (action === 'webhook') {
     const secret = stableWebhookSecret()
     const url = `${siteUrl}/api/webhooks/evolution`
-    const body = { webhook: { enabled: true, url, byEvents: false, base64: true, headers: { 'x-webhook-secret': secret }, events: ['MESSAGES_UPSERT'] } }
-    try { await evo(`/webhook/set/${inst}`, 'POST', body) } catch { await evo(`/webhook/set/${inst}`, 'POST', { enabled: true, url, webhookByEvents: false, webhookBase64: true, headers: { 'x-webhook-secret': secret }, events: ['MESSAGES_UPSERT'] }) }
+    const body = { webhook: { enabled: true, url, byEvents: false, base64: true, headers: { 'x-webhook-secret': secret }, events: ['MESSAGES_UPSERT', 'MESSAGES_UPDATE'] } }
+    try { await evo(`/webhook/set/${inst}`, 'POST', body) } catch { await evo(`/webhook/set/${inst}`, 'POST', { enabled: true, url, webhookByEvents: false, webhookBase64: true, headers: { 'x-webhook-secret': secret }, events: ['MESSAGES_UPSERT', 'MESSAGES_UPDATE'] }) }
     return { ok: true, url }
   }
   if (action === 'test') {

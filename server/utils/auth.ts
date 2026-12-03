@@ -60,6 +60,7 @@ export function apiAllowed(role: Role, method: string, path: string) {
   if (role === 'BEHEER') return true
   const write = method !== 'GET' && method !== 'HEAD'
   if (/^\/api\/(admin|users|settings|wefact-import|wefact)(\/|$)/.test(path)) return false
+  if (path.startsWith('/api/agenda')) return true
   if (role === 'KANTOOR') return true
   // MAGAZIJN
   if (/^\/api\/(invoices|reports|customers|service|inbox|import|export)(\/|$)/.test(path)) return false
@@ -70,7 +71,7 @@ export function apiAllowed(role: Role, method: string, path: string) {
   if (write) return false
   return /^\/api\/(dashboard|days|orders|products|search|auth|picklist|files)(\/|$)/.test(path)
 }
-const MAG_PAGES = /^\/(pick|orders|voorraad|leveringen|zoeken|login)(\/|$)/
+const MAG_PAGES = /^\/(pick|orders|voorraad|leveringen|zoeken|agenda|login)(\/|$)/
 export function pageAllowed(role: Role, path: string) {
   if (role === 'BEHEER') return true
   if (path.startsWith('/beheer')) return false

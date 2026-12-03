@@ -154,6 +154,7 @@ model User {
   name String
   role String @default("KANTOOR")
   active Boolean @default(true)
+  calToken String @default("")
   pinHash String @default("")
   pinFailed Int @default(0)
   pinLockedUntil DateTime?
@@ -207,4 +208,29 @@ model PriceTier {
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   minQty Int
   price Float
+}
+
+model CalEvent {
+  id Int @id @default(autoincrement())
+  title String
+  start String
+  end String @default("")
+  allDay Boolean @default(false)
+  location String @default("")
+  notes String @default("")
+  type String @default("AFSPRAAK")
+  userId Int?
+  status String @default("ACTIVE")
+  seq Int @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CalState {
+  uid String @id
+  sig String
+  seq Int @default(0)
+  gone Boolean @default(false)
+  modified DateTime @default(now())
+  data String
 }

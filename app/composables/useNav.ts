@@ -14,7 +14,8 @@ export function useNav() {
     { to: '/service', label: 'Klantenservice', icon: 'chat', roles: ['KANTOOR', 'BEHEER'] },
     { to: '/producten', label: 'Producten', icon: 'leaf', roles: ['KANTOOR', 'BEHEER'] },
     { to: '/voorraad', label: 'Voorraad', icon: 'stock', roles: ['KANTOOR', 'BEHEER', 'MAGAZIJN'] },
-    { to: '/beheer', label: 'Beheer', icon: 'settings', roles: ['BEHEER'] }
+    { to: '/beheer', label: 'Beheer', icon: 'settings', roles: ['BEHEER'] },
+    { to: '/agenda', label: 'Agenda', icon: 'cal', roles: ['KANTOOR', 'BEHEER', 'MAGAZIJN'] }
   ]
   const items = computed(() => all.filter(i => role.value && i.roles.includes(role.value)))
   const bottom = computed(() => role.value === 'MAGAZIJN'

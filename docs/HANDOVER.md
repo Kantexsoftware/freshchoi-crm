@@ -35,3 +35,10 @@ Dockerfile in repo root, poort 3000, volume op `/data` (SQLite). Bij lege DB dra
 - Beheer → Gebruikers: "PIN instellen/resetten" toont de nieuwe PIN eenmalig (BEHEER only; sessies van die gebruiker worden beëindigd).
 - Bootstrap: env `NUXT_BOOTSTRAP_PINS='email:pin,email:pin'` zet bij boot alleen PIN's voor gebruikers zónder PIN (nooit overschrijven). Verwijder de env daarna.
 - Tests: `tests/pin-flow.mjs`, `tests/pin-bootstrap.py`, `tests/auth-flow.mjs`, `tests/e2e-flow.mjs`, `tests/pick-browser.mjs`, `tests/audit.mjs` (draaien tegen een lokale prod-server met `NUXT_DEV_SHOW_CODE=1`, zie `tests/serve.py`).
+
+## Agenda (ICS-abonnement)
+- Pagina `/agenda` (dag/week/maand, filter alles/mijn/leverdagen, events aanmaken/bewerken/verwijderen, download .ics per event, "Koppel agenda").
+- Feed: `GET /api/calendar/<token>.ics` (publiek; token per gebruiker = autorisatie, te regenereren). Query: `?scope=all|mine|leverdagen`. ETag/Last-Modified + 304, RFC 5545 (VTIMEZONE Europe/Amsterdam, stabiele UID, SEQUENCE, LAST-MODIFIED, STATUS:CANCELLED, REFRESH-INTERVAL PT15M).
+- Systeemevents (afgeleid uit orders): leverdag, cut-off, pick-sessie, route, service-opvolging. Eenrichtingsverkeer (systeem → agenda); Google ververst elke paar uur, Outlook ca. 1–3 uur.
+- Test: `node tests/agenda-flow.mjs` (valideert met node-ical).
+- NIET gebouwd: tweerichtings-sync via Google/Microsoft API (OAuth), bezorgmomenten/tracking/chauffeursweergave.

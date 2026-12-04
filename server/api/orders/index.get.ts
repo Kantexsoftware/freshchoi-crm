@@ -1,6 +1,6 @@
 export default defineEventHandler(async (e) => {
   const dag = String(getQuery(e).dag || todayStr())
-  const orders = await prisma.order.findMany({ where: { deliveryDate: dag }, include: orderInclude, orderBy: { number: 'asc' } })
+  const orders = await prisma.order.findMany({ where: { deliveryDate: dag }, include: orderInclude, orderBy: [{ createdAt: 'desc' }, { number: 'desc' }] })
   const totals = new Map<number, { name: string; unit: string; origin: string; country: string; qty: number; location: string }>()
   for (const o of orders.filter(o => o.status !== 'GEANNULEERD')) for (const l of o.lines) {
     const t = totals.get(l.productId) ?? { name: l.product.name, unit: l.product.unit, origin: l.product.origin, country: l.product.country, location: l.product.location, qty: 0 }

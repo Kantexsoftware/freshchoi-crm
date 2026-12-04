@@ -71,7 +71,7 @@
       <p class="text-sm">Status: <b>{{ tv.active ? 'actief' : 'niet actief' }}</b><span v-if="tv.createdAt"> · aangemaakt {{ new Date(tv.createdAt).toLocaleString('nl-NL') }}</span></p>
       <div v-if="tvUrl" class="rounded-xl bg-brand-50 border border-brand/40 p-2 text-sm break-all"><p class="font-semibold">TV-link (kopieer nu, wordt niet opnieuw getoond):</p><code data-testid="tv-url">{{ tvUrl }}</code><p class="mt-1 text-mute">Tip: voeg <code>&amp;rotate=20</code> toe om elke 20 s te wisselen tussen twee schermen.</p></div>
       <div class="flex gap-2 flex-wrap"><button class="btn btn-primary" type="button" @click="tvMake">{{ tv.active ? 'Nieuw token (oude vervalt)' : 'Token genereren' }}</button><button v-if="tv.active" class="btn btn-ghost" type="button" @click="tvRevokeNow">Intrekken</button></div></section>
-    <section class="card p-4 space-y-3"><h2 class="font-heading font-semibold text-lg">Demo-data</h2><p class="text-mute">Zet klanten, producten, orders en berichten terug naar de startsituatie. Gebruikers blijven behouden. Alle data is fictief.</p><button class="btn btn-danger" :disabled="busy" @click="reset">{{ busy ? 'Bezig…' : 'Reset demo' }}</button></section>
+    <section class="card p-4 space-y-3"><h2 class="font-heading font-semibold text-lg">Demo-data verwijderen</h2><p class="text-mute">Verwijdert alle demo-klanten met hun orders, berichten en facturen. Producten, gebruikers, instellingen en alle echte (live) berichten en orders blijven staan. Daarna wordt er nooit meer demo-data geladen.</p><button class="btn btn-danger" :disabled="busy" @click="purge">Demo-data verwijderen…</button></section>
     </template>
   </div>
 </template>
@@ -106,5 +106,12 @@ const tv = ref<{ active: boolean; createdAt: string | null }>({ active: false, c
 const tvLoad = async () => { tv.value = await $fetch('/api/admin/tv') }; onMounted(tvLoad)
 async function tvMake() { const r: any = await api('/api/admin/tv', { action: 'create' }); tvUrl.value = r.url; await tvLoad() }
 async function tvRevokeNow() { if (!confirm('TV-token intrekken? Het scherm stopt direct.')) return; await api('/api/admin/tv', { action: 'revoke' }); tvUrl.value = ''; await tvLoad() }
-async function reset() { if (!confirm('Alle demo-data terugzetten?')) return; busy.value = true; try { await api('/api/admin/reset'); await clearNuxtData(); show('Demo is gereset') } catch (e: any) { show(e.message, 'err') } finally { busy.value = false } }
+async function purge() {
+  busy.value = true
+  try {
+    const d = await api('/api/admin/demo-purge', { apply: false }); const c = d.counts
+    if (!confirm(`Dit verwijdert definitief ${c.klanten} demo-klanten, ${c.orders} orders, ${c.berichten} berichten en ${c.facturen} facturen.\n${c.echteBerichtenLosgekoppeld} echte berichten blijven staan.\n\nDoorgaan?`)) return
+    await api('/api/admin/demo-purge', { apply: true, confirm: 'VERWIJDER DEMO' }); await clearNuxtData(); show('Demo-data verwijderd – alleen live data')
+  } catch (e: any) { show(e.message, 'err') } finally { busy.value = false }
+}
 </script>

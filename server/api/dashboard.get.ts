@@ -1,10 +1,10 @@
 export default defineEventHandler(async (e) => {
   const dag = String(getQuery(e).dag || todayStr())
-  const orders = await prisma.order.findMany({ where: { deliveryDate: dag }, include: orderInclude })
+  const orders = await prisma.order.findMany({ where: { deliveryDate: dag }, include: orderInclude, orderBy: [{ createdAt: 'desc' }, { number: 'desc' }] })
   const by: Record<string, number> = {}
   for (const o of orders) by[o.status] = (by[o.status] || 0) + 1
   const att: { kind: string; title: string; detail: string; link: string }[] = []
-  const pending = await prisma.order.findMany({ where: { status: 'NOG_BEVESTIGEN' }, include: orderInclude })
+  const pending = await prisma.order.findMany({ where: { status: 'NOG_BEVESTIGEN' }, include: orderInclude, orderBy: [{ createdAt: 'desc' }, { number: 'desc' }] })
   for (const o of pending) {
     const f = flags(o)
     if (f.unclear) att.push({ kind: 'bericht', title: `Onduidelijk bericht (VO-${o.number})`, detail: o.customer ? o.customer.name : 'Klant niet herkend', link: '/inbox' })
